@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Магазины и сервисы — Avia Mall</title>
+  <meta name="description" content="Все магазины, банки, аптеки и сервисы Avia Mall с этажами, часами работы и телефонами.">
+  <meta name="theme-color" content="#07131f">
+  <link rel="icon" href="assets/img/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body data-page="shops">
+  <header data-site-header></header>
+  <main id="main">
+    <section class="phead">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Навигация"><a href="index.html">Главная</a><span aria-hidden="true">/</span><span>Магазины</span></nav>
+        <h1>Магазины и сервисы</h1>
+        <p class="lead">Места, подписанные на официальных планах этажей. У каждого — этаж, часы и телефон, если их публикует сам магазин.</p>
+      </div>
+      <div class="phead-runway" aria-hidden="true"></div>
+    </section>
+
+    <section class="sec" style="padding-top:clamp(28px,4vw,48px)">
+      <div class="wrap">
+        <div class="shops-tools">
+          <div class="finder is-wide">
+            <label class="sr-only" for="shops-q">Поиск по каталогу</label>
+            <div class="finder-box"><span aria-hidden="true" data-ico="search"></span><input id="shops-q" type="search" placeholder="Название, бренд или что нужно" autocomplete="off"></div>
+          </div>
+          <div class="seg-light" role="group" aria-label="Этаж" id="shops-floor">
+            <button type="button" data-f="all" aria-pressed="true">Все этажи</button>
+            <button type="button" data-f="0" aria-pressed="false">Этаж 0</button>
+            <button type="button" data-f="1" aria-pressed="false">Этаж 1</button>
+          </div>
+        </div>
+        <div class="quick light" id="shops-cats" role="group" aria-label="Категории" style="margin:16px 0 24px"></div>
+
+        <div class="board">
+          <div class="board-bar">
+            <div class="board-title"><span class="lvl" aria-hidden="true">i</span><span id="shops-count" aria-live="polite"></span></div>
+            <span class="board-clock" id="shops-clock" aria-label="Время в Минске"></span>
+          </div>
+          <table class="board-table">
+            <caption class="sr-only">Каталог мест Avia Mall</caption>
+            <thead><tr><th scope="col">Место</th><th scope="col" class="c-cat">Категория</th><th scope="col">Этаж</th><th scope="col" class="c-time">Часы</th><th scope="col"><span class="sr-only">Подробнее</span></th></tr></thead>
+            <tbody id="shops-body"></tbody>
+          </table>
+          <p class="side-empty" id="shops-empty" hidden>Ничего не нашли. Сбросьте фильтры или позвоните в справочную <a href="tel:7675">7675</a>.</p>
+        </div>
+        <p class="note">Каталог собран по подписям на <a href="https://avia-mall.by/floor-plans/" target="_blank" rel="noopener">официальных планах</a> и сверен с сайтами операторов 1 декабря 2026 года. Если часы или телефон не указаны, магазин их не публикует — уточняйте на месте или по номеру 7675.</p>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="pass-dialog" id="pass-dialog" aria-label="Карточка места"></dialog>
+  <footer data-site-footer></footer>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/common.js"></script>
+  <script>
+  (() => {
+    const A = window.AVIA;
+    const $ = (s) => document.querySelector(s);
+    const st = { q: '', cat: 'all', floor: 'all' };
+    const cats = $('#shops-cats');
+    const present = A.CAT_ORDER.filter((c) => A.items.some((i) => i.cat === c));
+    cats.innerHTML = `<button class="chip" type="button" data-cat="all" aria-pressed="true">Все</button>` +
+      present.map((c) => `<button class="chip" type="button" data-cat="${c}" aria-pressed="false">${A.CATS[c]} <small style="opacity:.6">${A.items.filter((i) => i.cat === c).length}</small></button>`).join('');
+    const body = $('#shops-body');
+    function list() {
+      let items = st.q ? A.search(st.q) : [...A.items].sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+      if (st.cat !== 'all') items = items.filter((i) => i.cat === st.cat);
+      if (st.floor !== 'all') items = items.filter((i) => i.pos.some((p) => p[0] === +st.floor));
+      return items;
+    }
+    function render(anim) {
+      const items = list();
+      body.innerHTML = A.boardRows(items);
+      $('#shops-empty').hidden = items.length > 0;
+      $('#shops-count').textContent = `${items.length} из ${A.items.length}`;
+      if (anim) A.flipIn(body, { stagger: 30, dur: 300 });
+    }
+    cats.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-cat]'); if (!b) return;
+      st.cat = b.dataset.cat;
+      cats.querySelectorAll('[data-cat]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      render(true);
+    });
+    $('#shops-floor').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-f]'); if (!b) return;
+      st.floor = b.dataset.f;
+      $('#shops-floor').querySelectorAll('[data-f]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      render(true);
+    });
+    $('#shops-q').addEventListener('input', (e) => { st.q = e.target.value.trim(); render(false); });
+
+    const dlg = $('#pass-dialog');
+    let opener = null;
+    function open(id) {
+      const it = A.items.find((x) => x.id === id); if (!it) return;
+      opener = document.activeElement;
+      dlg.innerHTML = '';
+      dlg.appendChild(A.pass(it, null, { mapHref: A.mapHref, onClose: () => dlg.close() }));
+      dlg.showModal();
+      history.replaceState(null, '', '#' + id);
+    }
+    dlg.addEventListener('close', () => { history.replaceState(null, '', location.pathname); opener && opener.focus && opener.focus(); });
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    body.addEventListener('click', (e) => { const tr = e.target.closest('tr[data-id]'); if (tr) open(tr.dataset.id); });
+    body.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { const tr = e.target.closest('tr[data-id]'); if (tr) { e.preventDefault(); open(tr.dataset.id); } } });
+
+    render(false);
+    A.flipIn(body, { stagger: 35, dur: 380 });
+    A.boardClock($('#shops-clock'));
+    if (location.hash.length > 1) open(decodeURIComponent(location.hash.slice(1)));
+  })();
+  </script>
+</body>
+</html>

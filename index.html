@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Avia Mall — торговый центр у метро «Аэродромная», Минск</title>
+  <meta name="description" content="Объёмная карта Avia Mall: найдите магазин, этаж и маршрут от метро «Аэродромная». Время работы, паркинг, акции магазинов.">
+  <meta name="theme-color" content="#07131f">
+  <link rel="icon" href="assets/img/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="preload" href="assets/plans/floor0.jpg" as="image">
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  } }
+  </script>
+</head>
+<body data-page="home">
+  <header data-site-header></header>
+
+  <main id="main">
+    <!-- Герой: объёмная модель центра -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="hero-where"><span class="lvl is-cyan" aria-hidden="true">М</span>Братская, 18 — переход прямо из метро «Аэродромная»</p>
+          <h1 id="hero-title"><span class="ln">Найдите магазин</span><span class="ln">раньше, чем войдёте</span></h1>
+          <p class="lead">Avia Mall стоит на месте бывшего аэропорта Минск-1. Наберите название — покажем этаж и точку на объёмном плане.</p>
+          <div class="finder">
+            <label class="sr-only" for="hero-q">Найти магазин или услугу</label>
+            <div class="finder-box">
+              <span aria-hidden="true" data-ico="search"></span>
+              <input id="hero-q" type="search" placeholder="Магазин, бренд или «аптека»" autocomplete="off">
+            </div>
+            <ul class="finder-list" id="hero-list" hidden></ul>
+          </div>
+          <div class="quick" aria-label="Часто ищут">
+            <button class="chip" type="button" data-pick="green">Green</button>
+            <button class="chip" type="button" data-pick="sela">SELA</button>
+            <button class="chip" type="button" data-pick="d-and-f">D&amp;F</button>
+            <button class="chip" type="button" data-pick="megatop">MEGATOP</button>
+            <button class="chip" type="button" data-pick="inlek">Аптека InLek</button>
+            <button class="chip" type="button" data-pick="befree">Befree</button>
+          </div>
+        </div>
+
+        <div class="hero-stage">
+          <div class="mall" id="hero-mall" role="region" aria-label="Объёмная схема четырёх этажей Avia Mall. Текстовый список мест — в разделе «Табло магазинов» ниже.">
+            <div class="mall-loading" id="hero-loading"><div><div class="radar"></div>Собираем этажи…</div></div>
+          </div>
+          <div class="stage-ui">
+            <div class="lift" id="hero-lift" role="group" aria-label="Этажи"></div>
+          </div>
+          <div class="stage-pass" id="hero-pass" aria-live="polite"></div>
+          <p class="hero-hint" id="hero-hint">Нажмите на этаж, чтобы раскрыть его</p>
+        </div>
+      </div>
+      <div class="arrivals">
+        <div class="wrap arrivals-in">
+          <a class="arr" href="visit.html#route"><span class="ico" data-ico="metro"></span><span><b>Метро «Аэродромная»</b><small>Подземный переход ведёт к нулевому этажу</small></span></a>
+          <a class="arr" href="visit.html#parking"><span class="ico" data-ico="parking"></span><span><b>Первые 2 часа бесплатно</b><small>Паркинг на двух уровнях, круглосуточно</small></span></a>
+          <a class="arr" href="visit.html#hours"><span class="ico" data-ico="clock"></span><span><b>10:00–22:00</b><small>Гипермаркет Green — с 08:00 до 23:00</small></span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Табло -->
+    <section class="sec light" aria-labelledby="board-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <h2 id="board-title">Табло магазинов</h2>
+            <p class="lead">Все места с официальных планов этажей. Нажмите на строку — откроем точку на карте.</p>
+          </div>
+          <a class="more" href="shops.html">Весь каталог <span data-ico="arrow"></span></a>
+        </div>
+        <div class="board">
+          <div class="board-bar">
+            <div class="quick" id="board-filter" aria-label="Категории"></div>
+            <span class="board-clock" aria-label="Время в Минске" id="board-clock"></span>
+          </div>
+          <table class="board-table">
+            <caption class="sr-only">Магазины и сервисы Avia Mall</caption>
+            <thead><tr><th scope="col">Место</th><th scope="col" class="c-cat">Категория</th><th scope="col">Этаж</th><th scope="col" class="c-time">Часы</th><th scope="col"><span class="sr-only">Открыть</span></th></tr></thead>
+            <tbody id="board-body"></tbody>
+          </table>
+          <div class="board-foot"><span><span id="board-count"></span> · <span style="color:#6ee7a0">●</span> открыто сейчас по графику магазина</span><a class="more" href="shops.html" style="color:var(--signal)">Все места и фильтры</a></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Журнал -->
+    <section class="sec" style="padding-top:0" aria-labelledby="j-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <h2 id="j-title">Сейчас в центре</h2>
+            <p class="lead">Акции и новости магазинов со сроками. Завершённые предложения уходят в архив.</p>
+          </div>
+          <a class="more" href="journal.html">Весь журнал <span data-ico="arrow"></span></a>
+        </div>
+        <div class="posters is-scroll" id="home-posters"></div>
+      </div>
+    </section>
+
+    <!-- Как добраться -->
+    <section class="sec" style="background:var(--concrete)" aria-labelledby="r-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <h2 id="r-title">Как добраться</h2>
+            <p class="lead">Метро выходит прямо в здание, на машине — въезд в паркинг с первыми двумя часами без оплаты.</p>
+          </div>
+          <a class="more" href="visit.html">Всё для визита <span data-ico="arrow"></span></a>
+        </div>
+        <div class="route">
+          <div class="route-card">
+            <h3><span class="lvl is-cyan" aria-hidden="true">М</span>На метро</h3>
+            <ol class="route-steps">
+              <li><b>Станция «Аэродромная»</b><span>Зелёная линия, выход в сторону Avia Mall.</span></li>
+              <li><b>Подземный переход</b><span>Идите по указателям — переход ведёт к центру.</span></li>
+              <li><b>Нулевой этаж</b><span>Вы у входа в галерею. Green — в нижней части этажа.</span></li>
+            </ol>
+            <a class="btn btn-ink" href="map.html#floor=0" style="justify-self:start"><span data-ico="map"></span>Нулевой этаж на карте</a>
+          </div>
+          <div class="route-card">
+            <h3><span class="lvl" aria-hidden="true">P</span>На машине</h3>
+            <p>Навигатор: <b>Минск, ул. Братская, 18</b></p>
+            <table class="tariff">
+              <caption class="sr-only">Разовая парковка, белорусские рубли</caption>
+              <thead><tr><th scope="col">Время</th><th scope="col">Стоимость</th></tr></thead>
+              <tbody>
+                <tr class="is-free"><td>Первые 2 часа</td><td>Бесплатно</td></tr>
+                <tr><td>Третий час</td><td>3 BYN</td></tr>
+                <tr><td>Каждый следующий час</td><td>2 BYN</td></tr>
+                <tr><td>Ночь, 00:00–06:00</td><td>6 BYN</td></tr>
+              </tbody>
+            </table>
+            <a class="btn btn-line" href="visit.html#parking" style="justify-self:start">Абонементы и правила</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Фото -->
+    <section class="sec night" aria-labelledby="p-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <h2 id="p-title">Внутри Avia Mall</h2>
+            <p class="lead">Снимки работающего центра. Пройтись по этажам можно в панорамном туре.</p>
+          </div>
+          <a class="btn btn-signal" href="https://avia-mall.by/pano" target="_blank" rel="noopener"><span data-ico="pano"></span>Панорама 360°</a>
+        </div>
+        <div class="photos">
+          <figure><img src="assets/img/photos/live-columns.webp" alt="Холл нулевого этажа с колоннами и вывеской Green" loading="lazy"><figcaption>Нулевой этаж, у Green</figcaption></figure>
+          <figure><img src="assets/img/photos/live-metro.webp" alt="Переход от станции метро к торговому центру" loading="lazy"><figcaption>Переход от метро</figcaption></figure>
+          <figure><img src="assets/img/photos/live-lifts.webp" alt="Лифтовой холл" loading="lazy"><figcaption>Лифты</figcaption></figure>
+          <figure><img src="assets/img/photos/live-stairs.webp" alt="Эскалаторы между этажами" loading="lazy"><figcaption>Между этажами</figcaption></figure>
+          <figure><img src="assets/img/hero.webp" alt="Здание Avia Mall и башни Минск-Мира" loading="lazy" style="object-position:40% 70%"><figcaption>Снаружи</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Бизнес -->
+    <section class="sec night" style="padding-top:0" aria-labelledby="b-title">
+      <div class="wrap split">
+        <div>
+          <h2 id="b-title">Арендаторам и рекламодателям</h2>
+          <p class="lead" style="margin-top:16px">Помещения в центре района «Минск-Мир» и форматы рекламы — от фасадного LED-экрана до лайтбоксов в переходе от метро.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:28px">
+            <a class="btn btn-signal" href="business.html#lease">Аренда помещения</a>
+            <a class="btn btn-line" href="business.html#ads">Реклама в центре</a>
+          </div>
+        </div>
+        <div>
+          <dl class="spec">
+            <div><dt>Общая площадь</dt><dd>138 200 м²</dd></div>
+            <div><dt>Машиномест</dt><dd>3 000</dd></div>
+            <div><dt>Высота потолка</dt><dd>8 м</dd></div>
+            <div><dt>LED-экран</dt><dd>185 м²</dd></div>
+          </dl>
+          <p class="note" style="color:var(--on-night-2)">Характеристики проекта из презентации центра, а не число открытых сегодня магазинов.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer data-site-footer></footer>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/common.js"></script>
+  <script src="assets/js/amenities.js"></script>
+  <script type="module" src="assets/js/home.js"></script>
+</body>
+</html>
