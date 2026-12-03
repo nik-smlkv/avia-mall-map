@@ -1,4 +1,4 @@
-import { createMall, FLOORS, buildLift } from './mall3d.js';
+import { createMall, FLOORS, buildLift } from './mall3d.js?v=d5';
 
 const A = window.AVIA;
 const $ = (s) => document.querySelector(s);

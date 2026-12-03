@@ -27,6 +27,12 @@
     esc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 19h4l9-11h5"/><circle cx="10" cy="6" r="1.6" fill="currentColor"/><path d="M10 9v4"/></svg>',
     trav: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="1.8" fill="currentColor"/><path d="M12 8v6M8 11h8"/><rect x="3" y="16" width="18" height="4" rx="2"/></svg>',
     exit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h5v16h-5"/><path d="M10 8l-4 4 4 4M6 12h9"/></svg>',
+    route: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="6" r="2.4"/><path d="M8.4 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.6"/></svg>',
+    swap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v15M4 15l4 4 4-4M16 20V5M12 9l4-4 4 4"/></svg>',
+    go: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M6 11l6-6 6 6"/></svg>',
+    left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20v-7a4 4 0 0 0-4-4H5M10 4 5 9l5 5"/></svg>',
+    right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20v-7a4 4 0 0 1 4-4h9M14 4l5 5-5 5"/></svg>',
+    end: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.5-6 6.5-11A6.5 6.5 0 0 0 5.500 10c0 5 6.500 11 6.500 11Z"/><circle cx="12" cy="10" r="2.200"/></svg>',
     link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
     pano: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="12" rx="9" ry="4"/><path d="M12 3v18" stroke-dasharray="2 3"/></svg>',
     car: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 16V12l2-5h12l2 5v4H4Z"/><circle cx="7.5" cy="16.5" r="1.8" fill="currentColor"/><circle cx="16.5" cy="16.5" r="1.8" fill="currentColor"/></svg>',
@@ -185,7 +191,7 @@
     };
     const pick = (it) => {
       if (!it) return;
-      if (it.amen) { location.href = `map.html#floor=${it.amen.floors[0]}&amen=${it.amen.group}`; return; }
+      if (it.amen) { location.href = `${root}map.html#floor=${it.amen.floors[0]}&amen=${it.amen.group}`; return; }
       list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.value = it.name; onPick(it); };
     input.setAttribute('role', 'combobox');
     input.setAttribute('aria-autocomplete', 'list');
@@ -292,7 +298,9 @@
       </dl>
       ${opt.near && opt.near.length ? `<p class="pass-hint">${opt.near.map((a) => `<i title="${A.esc(a.label)}">${I[a.ico] || ''}</i>`).join('')}<span>На карте отмечены ближайшие ${listNear(opt.near)}.</span></p>` : ''}
       <div class="pass-actions">
+        ${opt.onRoute ? `<button type="button" class="btn btn-signal" data-route="to">${I.route}Маршрут сюда</button><button type="button" class="btn btn-line" data-route="from">Отсюда</button>` : ''}
         ${opt.mapHref ? `<a class="btn btn-ink" href="${opt.mapHref(it, cur)}">${I.map}Показать на карте</a>` : ''}
+        ${opt.mapHref ? `<a class="btn btn-line" data-to href="${A.routeHref(it, cur)}">${I.route}Маршрут</a>` : ''}
         ${it.url ? `<a class="btn btn-line" href="${A.esc(it.url)}" target="_blank" rel="noopener">Сайт магазина ${I.out}</a>` : ''}
         ${opt.share ? `<button type="button" class="btn btn-line btn-copy" aria-label="Скопировать ссылку на это место">${I.link}<span>Ссылка</span></button>` : ''}
       </div>
@@ -307,12 +315,13 @@
       copy.querySelector('span').textContent = 'Скопировано';
       setTimeout(() => { copy.classList.remove('is-done'); copy.querySelector('span').textContent = 'Ссылка'; }, 2000);
     });
+    div.querySelectorAll('[data-route]').forEach((b) => b.addEventListener('click', () => opt.onRoute(b.dataset.route, +div.querySelector('.pass-floors [aria-pressed="true"]').dataset.floor)));
     div.querySelectorAll('[data-near]').forEach((b) => b.addEventListener('click', () => opt.onPick(b.dataset.near, +b.dataset.floor)));
     if (opt.onClose) div.querySelector('.pass-close').addEventListener('click', opt.onClose);
     div.querySelectorAll('.pass-floors button').forEach((b) => b.addEventListener('click', () => {
       div.querySelectorAll('.pass-floors button').forEach((x) => x.setAttribute('aria-pressed', x === b));
       const map = div.querySelector('.pass-actions a.btn-ink');
-      if (map && opt.mapHref) map.href = opt.mapHref(it, +b.dataset.floor);
+      if (map && opt.mapHref) { map.href = opt.mapHref(it, +b.dataset.floor); div.querySelector('[data-to]').href = A.routeHref(it, +b.dataset.floor); }
       opt.onFloor && opt.onFloor(+b.dataset.floor);
     }));
     return div;
@@ -324,12 +333,13 @@
   }
   // Ближайшие места на том же этаже — по координатам на плане
   A.nearby = function (it, floor, n = 4) {
-    const me = it.pos.find((p) => p[0] === floor);
+    const at = (o) => (o.geo && it.geo ? o.geo : o.pos);
+    const me = at(it).find((p) => p[0] === floor);
     if (!me) return [];
     const out = [];
     for (const o of A.items) {
       if (o.id === it.id) continue;
-      for (const p of o.pos) if (p[0] === floor) out.push({ item: o, floor, d: Math.hypot(p[1] - me[1], p[2] - me[2]) });
+      for (const p of at(o)) if (p[0] === floor) out.push({ item: o, floor, d: Math.hypot(p[1] - me[1], p[2] - me[2]) });
     }
     return out.sort((a, b) => a.d - b.d).slice(0, n);
   };
@@ -339,6 +349,7 @@
     return `<div class="pass-near"><h4>Рядом на этаже ${floor}</h4><div class="pass-near-list">${list.map((x) =>
       `<button type="button" data-near="${x.item.id}" data-floor="${x.floor}">${A.esc(x.item.name)}</button>`).join('')}</div></div>`;
   }
+  A.routeHref = (it, f) => `${root}map.html#to=${encodeURIComponent(it.id)}${f != null ? `@${f}` : ''}`;
   A.mapHref = (it, f) => `${root}map.html#shop=${encodeURIComponent(it.id)}${f != null ? `&floor=${f}` : ''}`;
 
   // ── Журнал: статус по датам ──
