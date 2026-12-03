@@ -7,8 +7,11 @@ body.is-app { background: var(--night); color: var(--on-night); height: 100svh; 
 .side-body { display: flex; flex-direction: column; min-height: 0; flex: 1; padding: 18px 18px 0; gap: 14px; }
 .side-finder { max-width: none; }
 .side-finder .finder-box { box-shadow: none; }
-.side-cats { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; scrollbar-color: var(--night-line) transparent; }
-.side-cats .chip { flex: none; min-height: 36px; font-size: .86rem; }
+.side-cats { gap: 10px; }
+.side-cats .cats-top { gap: 18px; scrollbar-width: none; }
+.side-cats .cats-top button { min-height: 42px; font-size: .95rem; }
+.side-cats .cats-sub { flex-wrap: nowrap; gap: 6px; overflow-x: auto; margin: 0; padding: 0 0 6px; scrollbar-width: thin; scrollbar-color: var(--night-line) transparent; }
+.side-cats .cats-sub .chip { min-height: 38px; font-size: .88rem; background: var(--night-3); color: var(--on-night); border-color: transparent; }
 .side-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-top: 4px; }
 .side-head h2 { font-size: 1.15rem; }
 .side-head span { color: var(--on-night-2); font-size: .88rem; }
@@ -24,14 +27,13 @@ body.is-app { background: var(--night); color: var(--on-night); height: 100svh; 
 .side-list .lvls { grid-row: 1 / span 2; grid-column: 2; display: flex; gap: 4px; }
 .side-list .lvls .lvl { font-size: .72rem; }
 .side-empty { padding: 24px 10px; color: var(--on-night-2); }
-.side-note { font-size: .78rem; color: var(--on-night-2); padding: 12px 0 16px; border-top: 1px solid var(--night-line); }
 
 .stage { position: relative; min-width: 0; }
 .stage .mall { position: absolute; inset: 0; }
 .stage-top { position: absolute; left: 20px; right: 20px; top: 18px; display: flex; justify-content: space-between; gap: 12px; align-items: start; pointer-events: none; z-index: 4; }
 .stage-top > * { pointer-events: auto; }
 .stage-floor { display: flex; align-items: center; gap: 12px; background: rgba(7, 19, 31, .82); padding: 8px 16px 8px 8px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--night-line); }
-.stage-floor .lvl { font-size: 1.25rem; }
+.stage-floor .lvl { font-size: 1.25rem; white-space: nowrap; width: auto; min-width: 1.9em; padding-inline: .35em; flex: none; }
 .stage-floor b { display: block; font: 500 1rem/1.2 var(--f-display); }
 .stage-floor small { color: var(--on-night-2); font-size: .84rem; }
 .seg { display: flex; background: rgba(7, 19, 31, .82); padding: 4px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--night-line); }
@@ -73,7 +75,7 @@ body.is-app { background: var(--night); color: var(--on-night); height: 100svh; 
   .side { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; max-height: 72svh; border-radius: 16px 16px 0 0; border: 0; box-shadow: 0 -18px 50px rgba(0, 0, 0, .5); transition: transform .3s var(--ease); }
   .side-grip { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 16px 12px; border: 0; background: transparent; color: var(--on-night); cursor: pointer; }
   .side-grip span { width: 44px; height: 5px; border-radius: 3px; background: var(--night-line); }
-  .side-grip b { font: 500 .95rem var(--f-display); }
+  .side-grip b { font: 500 .95rem var(--f-display); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .side-body { padding-top: 0; }
   .side:not(.is-open) .side-body { display: none; }
   .side.is-open { height: 72svh; }
@@ -103,14 +105,10 @@ body.is-app { background: var(--night); color: var(--on-night); height: 100svh; 
 .way-mark { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; translate: -50% -100%; display: flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 6px; font: 600 .82rem/1 var(--f-text); white-space: nowrap; background: var(--cyan); color: var(--night); box-shadow: 0 8px 22px rgba(0, 0, 0, .45); margin-top: -8px; }
 .way-mark::after { content: ""; position: absolute; left: calc(50% + var(--dx, 0px)); bottom: -5px; width: 10px; height: 10px; margin-left: -5px; background: inherit; transform: rotate(45deg); }
 .way-mark svg { width: 17px; height: 17px; }
-.way-mark.is-end { display: none; }
 .way-mark.is-hop { background: var(--signal); color: var(--signal-ink); }
 .way-mark.is-out { background: var(--night); color: var(--signal); box-shadow: inset 0 0 0 1.5px var(--signal), 0 8px 22px rgba(0, 0, 0, .45); }
 
 .browse { display: flex; flex-direction: column; gap: 14px; min-height: 0; flex: 1; }
-.map-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin: 0; padding: 12px 0 16px; list-style: none; font-size: .78rem; line-height: 1.25; color: var(--on-night-2); border-top: 1px solid var(--night-line); }
-.map-legend li { display: flex; gap: 8px; align-items: start; }
-.map-legend i { flex: none; width: 12px; height: 12px; margin-top: 1px; border-radius: 3px; }
 .stage-tools { display: flex; gap: 10px; align-items: stretch; }
 .stage-tools .btn { min-height: 48px; border-radius: 10px; }
 .stage-tools .btn span { display: inline-flex; }
@@ -147,9 +145,6 @@ body.in-route #route-open, body.in-route .stage-layers { display: none; }
 .way-sum span { font-size: .88rem; color: var(--on-night-2); line-height: 1.25; }
 .way-share { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--night-3); color: var(--on-night); cursor: pointer; font-size: .86rem; }
 .way-share span { color: inherit; } .way-share svg { width: 16px; height: 16px; }
-.way-legs { display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: var(--night); overflow-x: auto; scrollbar-width: none; }
-.way-legs button { flex: 1 0 auto; min-height: 40px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; color: var(--on-night-2); cursor: pointer; font-weight: 600; font-size: .88rem; white-space: nowrap; }
-.way-legs button[aria-pressed="true"] { background: var(--on-night); color: var(--night); }
 .way-steps { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -10px; padding: 0 0 16px; list-style: none; scrollbar-width: thin; scrollbar-color: var(--night-line) transparent; }
 .way-steps button { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; min-height: 52px; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--on-night); text-align: left; cursor: pointer; font-size: .95rem; line-height: 1.35; }
 .way-steps button:hover { background: var(--night-3); }
@@ -168,7 +163,6 @@ body.in-route #route-open, body.in-route .stage-layers { display: none; }
   .stage-tools .seg { display: none; }
   .stage-tools .btn { min-height: 48px; padding: 0 16px; }
   .side.is-route.is-open { height: auto; max-height: 58svh; }
-  body.in-route .stage-floor { display: none; }
   .side.is-route .way, .side.is-route .way-result { flex: none; }
   .side.is-route .side-body { padding-bottom: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--night-line) transparent; }
   .side.is-route .way { gap: 10px; }
@@ -179,7 +173,6 @@ body.in-route #route-open, body.in-route .stage-layers { display: none; }
   .way-steps { overflow: visible; }
   .way-options { max-height: 30svh; }
   body.in-route #route-open { display: none; }
-  .map-legend { display: none; }
 }
 
 .mall.has-route .amen-pin.is-near .pin-label { display: none; }
@@ -197,3 +190,169 @@ body.in-route #route-open, body.in-route .stage-layers { display: none; }
   .map-pass .pass { max-width: 600px; margin: 0 auto; }
   .side { max-width: 640px; margin: 0 auto; }
 }
+
+/* ── Паркинг ── */
+.lift { position: relative; }
+.lift button.is-park { order: -2; }
+.lift .lift-sub { display: none; }
+.stage-right .lift button.is-park { box-shadow: inset 0 0 0 2px var(--signal); color: var(--signal); margin-top: 6px; }
+.stage-right .lift button.is-park[aria-pressed="true"] { color: var(--signal-ink); }
+.lift.in-park .lift-sub { position: absolute; right: calc(100% + 8px); bottom: 0; display: flex; flex-direction: column-reverse; gap: 4px; padding: 8px; background: rgba(7, 19, 31, .9); border-radius: 12px; box-shadow: inset 0 0 0 1px var(--night-line); }
+.lift .lift-sub button { font-size: .92rem; height: 44px; }
+.mall.is-park ~ .stage-layers { display: none; }
+.is-app .mall.is-park .floor-tag { padding: 5px; }
+.is-app .mall.is-park .floor-tag span { display: none; }
+@media (max-width: 1300px) {   /* рядом с кнопками этажей подписям нет места */
+  .is-app .floor-tag:not(.is-parking):not(.is-side) { padding: 4px; }
+  .is-app .floor-tag:not(.is-parking):not(.is-side) span { display: none; }
+}
+.floor-tag.is-parking b { background: transparent; color: var(--signal); box-shadow: inset 0 0 0 2px var(--signal); }
+.is-app .floor-tag.is-parking, .is-app .floor-tag.is-side { translate: -50% -50%; }
+.deck-sign { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; translate: -50% -100%; margin-top: -6px; display: flex; align-items: center; gap: 6px; padding: 6px 9px; border-radius: 6px; background: var(--signal); color: var(--signal-ink); font: 600 .8rem/1 var(--f-text); white-space: nowrap; box-shadow: 0 6px 18px rgba(0, 0, 0, .4); }
+.deck-sign::after { content: ""; position: absolute; left: calc(50% + var(--dx, 0px)); bottom: -4px; width: 9px; height: 9px; margin-left: -4.5px; background: inherit; transform: rotate(45deg); }
+.deck-sign svg { width: 16px; height: 16px; }
+.deck-sign.is-gate { background: var(--paper); color: var(--ink); }
+.way-mark.is-pin { border: 0; pointer-events: auto; cursor: pointer; z-index: 6; background: var(--signal); color: var(--signal-ink); }
+.way-mark.is-bay { background: var(--paper); color: var(--ink); pointer-events: none; z-index: 5; }
+.side-list .park-car { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; margin: 4px 8px 8px; padding: 6px 10px 6px 4px; border-radius: 10px; background: var(--night-3); }
+.side-list .park-car button[data-car="show"] { grid-template-columns: 34px minmax(0, 1fr); padding: 6px; }
+.side-list .park-car .amen-ico { position: static; grid-row: 1 / span 2; width: 34px; height: 34px; border-radius: 8px; box-shadow: none; background: var(--signal); color: var(--signal-ink); }
+.side-list .park-car b, .side-list .park-car small { grid-column: 2; }
+.side-list .park-car small { white-space: normal; }
+.side-list .park-car .btn { display: inline-flex; width: auto; min-height: 44px; padding: 0 14px; background: var(--signal); color: var(--signal-ink); font-size: .88rem; white-space: nowrap; }
+.side-list .park-hint { display: flex; gap: 12px; align-items: center; margin: 4px 8px 8px; padding: 12px 14px; border-radius: 10px; background: var(--night-3); font-size: .92rem; line-height: 1.4; }
+.side-list .park-hint svg { flex: none; width: 24px; height: 24px; color: var(--signal); }
+.side-list .park-way { margin: 4px 18px 8px; color: var(--on-night-2); font-size: .92rem; }
+.pass-mini .pass-about { margin: 8px 0 0; }
+.st-ico.is-door, .st-ico.is-stair { background: var(--signal); color: var(--signal-ink); }
+@media (max-width: 900px) {
+  .stage-right .lift button.is-park { margin: 0; order: 9; }
+  .lift.in-park .lift-sub { right: auto; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); flex-direction: row; gap: 4px; padding: 6px; }
+  .deck-sign { padding: 5px 7px; font-size: .74rem; }
+  .deck-sign.is-gate b { display: none; }
+  .deck-sign svg { width: 14px; height: 14px; }
+  .stage:has(.map-pass:not(:empty)) .lift-sub { display: none; }
+  .stage-right .lift { gap: 4px; }
+  .stage-right .lift button { width: 46px; }
+  .is-app .floor-tag.is-parking span, .is-app .floor-tag.is-side span { display: inline; }
+  .is-app .floor-tag.is-parking, .is-app .floor-tag.is-side { padding-right: 10px; }
+}
+
+/* ── Спокойная карта: цвет появляется вместе с выбором ── */
+.side-cats .cats-sub .chip[aria-pressed="true"] { background: var(--c); border-color: var(--c); color: var(--night); font-weight: 600; }
+.way-mark.is-below { translate: -50% 0; margin-top: 12px; }
+.way-mark.is-below::after { bottom: auto; top: -5px; }
+.way-mark.is-end { background: var(--signal); color: var(--signal-ink); }
+
+/* ── Показ маршрута ── */
+.player { position: absolute; left: 50%; bottom: 20px; z-index: 5; translate: -50% 0; width: min(820px, calc(100% - 220px)); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 18px; align-items: center; padding: 14px 16px; border-radius: 14px; background: var(--night-2); box-shadow: inset 0 0 0 1px var(--night-line), 0 18px 50px rgba(0, 0, 0, .5); }
+.player-bar { position: absolute; left: 22px; right: 22px; top: -1px; height: 3px; background: repeating-linear-gradient(90deg, #8fb0c4 0 7px, transparent 7px 13px); }
+.player-bar i { display: block; height: 100%; background: var(--cyan); transform: scaleX(0); transform-origin: left; }
+.player-bar b { position: absolute; left: 0; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; color: var(--cyan); filter: drop-shadow(0 0 1px var(--night)) drop-shadow(0 0 2px var(--night)); }
+.player-bar b svg { display: block; width: 26px; height: 26px; }
+.player-ctl { display: flex; gap: 6px; align-items: center; }
+.player-ctl button, .player-x { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 10px; background: var(--night-3); color: var(--on-night); cursor: pointer; }
+.player-ctl button:hover, .player-x:hover { background: var(--night-line); }
+.player-ctl .is-main { width: 52px; height: 52px; background: var(--signal); color: var(--signal-ink); }
+.player-ctl .is-main:hover { background: #ffd451; }
+.player span { display: inline-grid; }
+.player svg { width: 20px; height: 20px; }
+.player-ctl .is-main svg { width: 26px; height: 26px; }
+.player-now { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; min-height: 52px; }
+.player-now .st-ico { display: grid; width: 40px; height: 40px; }
+.player-now p { margin: 0; font-weight: 600; line-height: 1.3; }
+.player-legs { display: flex; align-items: center; gap: 4px; }
+.player-legs i { width: 12px; height: 2px; background: var(--night-line); }
+.player-legs button { min-height: 40px; min-width: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--night-3); color: var(--on-night-2); font-weight: 600; font-size: .88rem; white-space: nowrap; cursor: pointer; }
+.player-legs button[aria-pressed="true"] { background: var(--signal); color: var(--signal-ink); }
+.player-legs .is-all { margin-left: 6px; background: transparent; box-shadow: inset 0 0 0 1px var(--night-line); }
+.player-legs .is-all[aria-pressed="true"] { background: var(--on-night); color: var(--night); box-shadow: none; }
+.player-x { display: none; }
+body.in-route .stage-help { display: none; }
+.way-steps button[aria-current="true"] .st-ico { outline: 2px solid var(--cyan); }
+@media (max-width: 1280px) { .player { width: min(820px, calc(100% - 200px)); grid-template-columns: auto minmax(0, 1fr); } .player-legs { grid-column: 1 / -1; } }
+@media (max-width: 900px) {
+  .player { left: 8px; right: 8px; bottom: 62px; width: auto; translate: none; grid-template-columns: minmax(0, 1fr) auto 44px; gap: 10px; padding: 14px 12px 12px; }
+  .player-now { grid-column: 1 / 3; grid-row: 1; min-height: 46px; }
+  .player-now p { font-size: .96rem; }
+  .player-x { display: grid; grid-column: 3; grid-row: 1; align-self: start; }
+  .player-ctl { grid-column: 2 / 4; grid-row: 2; justify-self: end; }
+  .player-ctl .is-main { width: 56px; height: 44px; }
+  .player-legs { grid-column: 1; grid-row: 2; overflow-x: auto; scrollbar-width: none; }
+  .player-legs { gap: 3px; }
+  .player-legs i { width: 5px; flex: none; }
+  .player-legs button { padding: 0 7px; min-width: 36px; flex: none; }
+  .player-legs .is-all { margin-left: 3px; }
+  body.in-route .stage-right { display: none; }
+}
+
+/* ── «Где я» ── */
+.stage-tools .btn-here { background: var(--night-2); color: var(--cyan); box-shadow: inset 0 0 0 1.5px var(--cyan); }
+.stage-tools .btn-here:hover { background: var(--night-3); }
+.stage-tools .btn-here b { font-weight: 600; color: var(--on-night); }
+body.in-route #here-open { display: none; }
+.way-mark.is-here { background: #fff; color: #07587f; }
+.way-mark.is-here i { width: 10px; height: 10px; border-radius: 50%; background: #0b84c4; }
+.pass-here .pass-head h3 { overflow-wrap: anywhere; }
+.pass-here .here-note { padding: 0 22px 16px; margin: 0; }
+.pass-here .pass-main { padding-bottom: 14px; }
+.here-ways { display: grid; gap: 12px; padding: 0 22px 22px; }
+.here-ways p { color: #34465b; font-size: .95rem; line-height: 1.45; }
+.here-ways input { width: 100%; height: 48px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font: 500 1rem var(--f-text); }
+.here-ways input::placeholder { color: var(--steel); opacity: 1; }
+.here-hits { display: flex; flex-wrap: wrap; gap: 6px; }
+.here-hits:empty { display: none; }
+.here-hits button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font-weight: 600; font-size: .94rem; cursor: pointer; }
+.here-hits button:hover { border-color: var(--ink); }
+.here-hits .lvl { font-size: .7rem; }
+.here-hits span { color: var(--steel); }
+.here-floors { display: flex; flex-wrap: wrap; gap: 6px; }
+.here-floors button { min-width: 48px; height: 48px; padding: 0 10px; border: 0; border-radius: 8px; background: var(--concrete); color: var(--ink); font: 600 1rem var(--f-display); cursor: pointer; }
+.here-floors button[aria-pressed="true"] { background: var(--signal); color: var(--signal-ink); }
+.here-osm { font-size: .75rem; color: var(--steel); }
+.here-osm a { color: inherit; text-underline-offset: 2px; }
+.here-approx { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.here-wait { display: flex; gap: 14px; align-items: center; }
+.here-wait i { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--line); border-top-color: #0b84c4; animation: spin 1s linear infinite; }
+body.is-asking .mall-canvas { cursor: crosshair !important; }
+@media (max-width: 900px) {
+  .stage-tools { gap: 8px; }
+  .stage-tools .btn-here { padding: 0 14px; }
+  .here-ways { padding: 0 16px 16px; }
+  .pass-here .here-note { padding: 0 16px 14px; }
+}
+@media (max-width: 480px) { .stage-tools .btn-here b { display: none; } }
+@media (max-width: 400px) {   /* узкие телефоны: этаж, «Где я» и «Маршрут» в одну строку */
+  .stage-floor { gap: 8px; padding: 5px 9px 5px 5px; }
+  .stage-floor .lvl { font-size: 1.05rem; }
+  .stage-floor b { font-size: .86rem; }
+  .stage-tools .btn { padding-inline: 12px; gap: 7px; }
+}
+
+/* ── Остановки по пути ── */
+.way-form.has-via .way-swap { grid-row: 1; }
+.way-field.is-via { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 10px; align-items: center; }
+.way-field.is-via .way-options { right: 0; }
+.way-drop { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 8px; background: none; color: var(--on-night-2); cursor: pointer; }
+.way-drop:hover { background: var(--night-3); color: var(--on-night); } .way-drop svg { width: 16px; height: 16px; }
+.way-add { display: inline-flex; align-items: center; align-self: start; gap: 10px; min-height: 44px; margin: -6px 0 -4px; padding: 0 14px 0 2px; border: 0; background: none; color: var(--cyan); font-weight: 600; cursor: pointer; }
+.way-add:hover { text-decoration: underline; text-underline-offset: 4px; } .way-add svg { width: 20px; height: 20px; } .way-add span { display: inline-flex; }
+.way-note { margin: 0; font-size: .9rem; color: var(--on-night-2); }
+.way-best:empty { display: none; }
+.way-best button { display: grid; gap: 2px; width: 100%; padding: 10px 14px; border: 0; border-radius: 8px; background: none; box-shadow: inset 0 0 0 1.5px var(--signal); color: var(--on-night); text-align: left; cursor: pointer; }
+.way-best button:hover { background: var(--night-3); } .way-best b { color: var(--signal); font-size: .95rem; } .way-best span { font-size: .88rem; line-height: 1.35; }
+.way-mark.is-halt { padding-left: 6px; }
+.way-mark.is-halt i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--signal-ink); color: var(--signal); font: 700 .74rem/1 var(--f-display); }
+.player-legs.is-trip button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; max-width: 132px; } .player-legs.is-trip button span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player-legs.is-trip svg { width: 15px; height: 15px; display: block; }
+@media (min-width: 901px) { body.in-route .map-pass { bottom: 124px; } }
+
+/* ── Акции на карте ── */
+.side-deals { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px 0 12px; border: 0; border-radius: 10px; background: var(--night-3); color: var(--on-night); text-align: left; cursor: pointer; }
+.side-deals:hover { box-shadow: inset 0 0 0 1.5px var(--night-line); } .side-deals span { display: inline-flex; color: var(--signal); } .side-deals svg { width: 20px; height: 20px; }
+.side-deals b { flex: 1; font-weight: 600; font-size: .95rem; } .side-deals small { color: var(--on-night-2); font-size: .9rem; }
+.side-deals[aria-pressed="true"] { background: var(--signal); color: var(--signal-ink); } .side-deals[aria-pressed="true"] span, .side-deals[aria-pressed="true"] small { color: inherit; }
+@media (min-width: 901px) { .layer-btn.is-deals { display: none; } }
+.pass-mini .pass-actions { flex-wrap: nowrap; } .pass-mini .pass-actions .btn { flex: 1 1 auto; padding-inline: 12px; font-size: .95rem; white-space: nowrap; }
+@media (min-width: 901px) { .player:has(.is-trip) { grid-template-columns: auto minmax(0, 1fr); } .player-legs.is-trip { grid-column: 1 / -1; } .player-legs.is-trip button { max-width: 170px; } body.in-route:has(.is-trip) .map-pass { bottom: 172px; } }
+@media (max-width: 900px) { body.in-route:has(.pass-mini) .player { visibility: hidden; } }

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css?v=d5">
+  <link rel="stylesheet" href="assets/css/site.css?v=i20">
 </head>
 <body data-page="shops">
   <header data-site-header></header>
@@ -19,7 +19,7 @@
       <div class="wrap">
         <nav class="crumbs" aria-label="Навигация"><a href="index.html">Главная</a><span aria-hidden="true">/</span><span>Магазины</span></nav>
         <h1>Магазины и сервисы</h1>
-        <p class="lead">Места, подписанные на официальных планах этажей. У каждого — этаж, часы и телефон, если их публикует сам магазин.</p>
+        <p class="lead">Выберите раздел или наберите название. На странице магазина есть часы, телефон и путь к нему от метро и паркинга.</p>
       </div>
       <div class="phead-runway" aria-hidden="true"></div>
     </section>
@@ -37,7 +37,7 @@
             <button type="button" data-f="1" aria-pressed="false">Этаж 1</button>
           </div>
         </div>
-        <div class="quick light" id="shops-cats" role="group" aria-label="Категории" style="margin:16px 0 24px"></div>
+        <div id="shops-cats"></div>
 
         <div class="board">
           <div class="board-bar">
@@ -56,24 +56,22 @@
     </section>
   </main>
 
-  <dialog class="pass-dialog" id="pass-dialog" aria-label="Карточка места"></dialog>
   <footer data-site-footer></footer>
 
-  <script src="assets/js/data.js?v=d5"></script>
-  <script src="assets/js/common.js?v=d5"></script>
+  <script src="assets/js/data.js?v=i20"></script>
+  <script src="assets/js/common.js?v=i20"></script>
   <script>
   (() => {
     const A = window.AVIA;
     const $ = (s) => document.querySelector(s);
     const st = { q: '', cat: 'all', floor: 'all' };
-    const cats = $('#shops-cats');
-    const present = A.CAT_ORDER.filter((c) => A.items.some((i) => i.cat === c));
-    cats.innerHTML = `<button class="chip" type="button" data-cat="all" aria-pressed="true">Все</button>` +
-      present.map((c) => `<button class="chip" type="button" data-cat="${c}" aria-pressed="false">${A.CATS[c]} <small style="opacity:.6">${A.items.filter((i) => i.cat === c).length}</small></button>`).join('');
+    const p = new URLSearchParams(location.search);
+    if (/^#[\w-]+$/.test(location.hash) && A.items.some((i) => i.id === location.hash.slice(1))) return location.replace(`shop.html?id=${location.hash.slice(1)}`);   // прежние ссылки shops.html#caprice
+    const bar = A.catBar($('#shops-cats'), { onChange: (v) => { st.cat = v; history.replaceState(null, '', v === 'all' ? location.pathname : `?cat=${v}`); render(true); } });
     const body = $('#shops-body');
     function list() {
       let items = st.q ? A.search(st.q) : [...A.items].sort((a, b) => a.name.localeCompare(b.name, 'ru'));
-      if (st.cat !== 'all') items = items.filter((i) => i.cat === st.cat);
+      if (st.cat !== 'all') items = items.filter((i) => A.inCat(i, st.cat));
       if (st.floor !== 'all') items = items.filter((i) => i.pos.some((p) => p[0] === +st.floor));
       return items;
     }
@@ -84,12 +82,6 @@
       $('#shops-count').textContent = `${items.length} из ${A.items.length}`;
       if (anim) A.flipIn(body, { stagger: 30, dur: 300 });
     }
-    cats.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-cat]'); if (!b) return;
-      st.cat = b.dataset.cat;
-      cats.querySelectorAll('[data-cat]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      render(true);
-    });
     $('#shops-floor').addEventListener('click', (e) => {
       const b = e.target.closest('[data-f]'); if (!b) return;
       st.floor = b.dataset.f;
@@ -98,25 +90,11 @@
     });
     $('#shops-q').addEventListener('input', (e) => { st.q = e.target.value.trim(); render(false); });
 
-    const dlg = $('#pass-dialog');
-    let opener = null;
-    function open(id) {
-      const it = A.items.find((x) => x.id === id); if (!it) return;
-      opener = document.activeElement;
-      dlg.innerHTML = '';
-      dlg.appendChild(A.pass(it, null, { mapHref: A.mapHref, onClose: () => dlg.close() }));
-      dlg.showModal();
-      history.replaceState(null, '', '#' + id);
-    }
-    dlg.addEventListener('close', () => { history.replaceState(null, '', location.pathname); opener && opener.focus && opener.focus(); });
-    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-    body.addEventListener('click', (e) => { const tr = e.target.closest('tr[data-id]'); if (tr) open(tr.dataset.id); });
-    body.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { const tr = e.target.closest('tr[data-id]'); if (tr) { e.preventDefault(); open(tr.dataset.id); } } });
-
+    A.boardClicks(body);
+    if (p.has('cat')) { bar.set(p.get('cat'), true); st.cat = bar.value; }
     render(false);
     A.flipIn(body, { stagger: 35, dur: 380 });
     A.boardClock($('#shops-clock'));
-    if (location.hash.length > 1) open(decodeURIComponent(location.hash.slice(1)));
   })();
   </script>
 </body>

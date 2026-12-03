@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Посетителям: как добраться, паркинг, часы — Avia Mall</title>
-  <meta name="description" content="Как добраться до Avia Mall от метро «Аэродромная» и на машине, тарифы паркинга, часы работы, удобства и контакты.">
+  <meta name="description" content="Как добраться до Avia Mall на метро, автобусе 53, 73, 100, 172, троллейбусе 82 и на машине, тарифы паркинга, часы работы, удобства и контакты.">
   <meta name="theme-color" content="#07131f">
   <link rel="icon" href="assets/img/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css?v=d5">
+  <link rel="stylesheet" href="assets/css/site.css?v=i20">
 </head>
 <body data-page="visit">
   <header data-site-header></header>
@@ -27,6 +27,7 @@
     <div class="wrap sec with-toc" style="padding-top:clamp(36px,5vw,64px)">
       <nav class="toc" aria-label="Разделы страницы">
         <a href="#route">Как добраться</a>
+        <a href="#bus">Автобусы</a>
         <a href="#hours">Время работы</a>
         <a href="#parking">Паркинг</a>
         <a href="#amenities">Удобства</a>
@@ -52,12 +53,13 @@
             <div class="route-card">
               <h3><span class="lvl" aria-hidden="true">P</span>На машине</h3>
               <p>Адрес для навигатора: <b>Минск, ул. Братская, 18</b>.<br>Координаты метки: <b>53.867864, 27.548370</b></p>
-              <p>Выходы с паркинга ведут на этаж 1 — они отмечены знаком <span class="lvl" style="font-size:.8rem">P</span> на плане.</p>
+              <p>Паркинг стоит вплотную к центру, в нём шесть уровней. С P1 двери ведут прямо на этаж 1, с P3 — на этаж 2. С остальных уровней спуститесь или поднимитесь на лифте или по лестнице.</p>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
                 <a class="btn btn-ink" href="https://yandex.by/maps/?pt=27.548370,53.867864&z=16&l=map" target="_blank" rel="noopener">Открыть в Яндекс Картах</a>
-                <a class="btn btn-line" href="map.html#floor=1">Этаж 1 на карте</a>
+                <a class="btn btn-line" href="map.html#floor=P">Паркинг на карте</a>
               </div>
             </div>
+            <div class="route-card bus-card" id="bus" data-bus></div>
           </div>
         </section>
 
@@ -66,14 +68,15 @@
           <dl class="facts">
             <div class="fact"><dt>Торговый центр</dt><dd>10:00–22:00<small>ежедневно</small></dd></div>
             <div class="fact"><dt>Гипермаркет Green</dt><dd>08:00–23:00<small>ежедневно</small></dd></div>
-            <div class="fact"><dt>Паркинг</dt><dd>Круглосуточно<small>два уровня</small></dd></div>
+            <div class="fact"><dt>Паркинг</dt><dd>Круглосуточно<small>шесть уровней</small></dd></div>
           </dl>
           <p class="note">У банков, аптек и некоторых магазинов свой режим — он указан в карточке места в <a href="shops.html">каталоге</a>.</p>
         </section>
 
         <section class="block" id="parking" aria-labelledby="h-parking">
           <h2 id="h-parking">Паркинг</h2>
-          <p class="lead">Два уровня, круглосуточно. Первые два часа бесплатно.</p>
+          <p class="lead">Шесть уровней, круглосуточно. Первые два часа бесплатно.</p>
+          <div class="park-tip"><span class="ico" data-ico="car"></span><p><b>Запомните, где стоит машина.</b> Откройте на карте свой уровень и нажмите на место. Потом карта проведёт от магазина обратно к машине.</p><a class="btn btn-signal" href="map.html#floor=P"><span data-ico="map"></span>Открыть паркинг</a></div>
           <div class="route">
             <div class="route-card">
               <h3>Разовая парковка</h3>
@@ -163,8 +166,10 @@
     </div>
   </main>
   <footer data-site-footer></footer>
-  <script src="assets/js/data.js?v=d5"></script>
-  <script src="assets/js/common.js?v=d5"></script>
+  <script src="assets/js/data.js?v=i20"></script>
+  <script src="assets/js/common.js?v=i20"></script>
+  <script src="assets/js/bus_scheme.js?v=i20"></script>
+  <script src="assets/js/transit.js?v=i20"></script>
   <script>
   (() => {
     const links = [...document.querySelectorAll('.toc a')];

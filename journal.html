@@ -2,92 +2,9 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Журнал: акции и новости магазинов — Avia Mall</title>
-  <meta name="description" content="Акции и новости магазинов Avia Mall со сроками действия и ссылкой на первоисточник.">
-  <meta name="theme-color" content="#07131f">
-  <link rel="icon" href="assets/img/logo.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css?v=d5">
+  <title>Акции и новости — Avia Mall</title>
+  <script>location.replace('offers.html' + location.hash);</script>
+  <meta http-equiv="refresh" content="0; url=offers.html">
 </head>
-<body data-page="journal">
-  <header data-site-header></header>
-  <main id="main">
-    <section class="phead">
-      <div class="wrap">
-        <nav class="crumbs" aria-label="Навигация"><a href="index.html">Главная</a><span aria-hidden="true">/</span><span>Журнал</span></nav>
-        <h1>Акции и новости</h1>
-        <p class="lead">У каждого предложения — срок и ссылка на магазин, который его объявил. Завершённые акции не выдаются за действующие.</p>
-      </div>
-      <div class="phead-runway" aria-hidden="true"></div>
-    </section>
-
-    <section class="sec" style="padding-top:clamp(28px,4vw,48px)">
-      <div class="wrap">
-        <div class="quick light posters-filter" id="j-filter" role="group" aria-label="Показать"></div>
-        <div id="j-list"></div>
-      </div>
-    </section>
-
-    <section class="sec" style="background:var(--concrete)" aria-labelledby="sep-title" id="september">
-      <div class="wrap">
-        <div class="sec-head">
-          <div>
-            <h2 id="sep-title">Архив: к началу учебного года</h2>
-            <p class="lead">Акция центра 5–6 сентября 2026 года. Список сохранён для истории — эти условия сейчас не действуют.</p>
-          </div>
-        </div>
-        <ul class="offer-list" id="sep-list"></ul>
-      </div>
-    </section>
-  </main>
-  <footer data-site-footer></footer>
-  <script src="assets/js/data.js?v=d5"></script>
-  <script src="assets/js/common.js?v=d5"></script>
-  <script>
-  (() => {
-    const A = window.AVIA;
-    const $ = (s) => document.querySelector(s);
-    const order = { live: 0, soon: 1, news: 2, past: 3 };
-    const items = [...A.journal].sort((a, b) => order[A.offerStatus(a)[0]] - order[A.offerStatus(b)[0]]);
-    const F = [['all', 'Все'], ['live', 'Действуют'], ['soon', 'Скоро'], ['news', 'Новости'], ['past', 'Архив']];
-    const fEl = $('#j-filter');
-    fEl.innerHTML = F.map(([k, l], i) => {
-      const n = k === 'all' ? items.length : items.filter((j) => A.offerStatus(j)[0] === k).length;
-      return `<button type="button" class="chip" data-k="${k}" aria-pressed="${i === 0}">${l} <small style="opacity:.6">${n}</small></button>`;
-    }).join('');
-    const findTenant = (id) => A.items.find((x) => x.id === id);
-    function card(j) {
-      const [st, label] = A.offerStatus(j);
-      const t = j.tenant && findTenant(j.tenant);
-      const img = j.image ? `<img src="assets/img/journal/${j.image}" alt="${A.esc(j.alt || j.title)}" loading="lazy">` : `<div class="poster-type">${j.cover}</div>`;
-      return `<article class="jfeature" id="${j.id}" data-k="${st}">
-        <div class="jfeature-img">${img}</div>
-        <div class="jfeature-body">
-          <div class="meta"><span class="status is-${st}">${label}</span><span>${A.esc(j.brand)}</span><span>${A.esc(j.date)}</span></div>
-          <h3>${A.esc(j.title)}</h3>
-          <p>${A.esc(j.desc)}</p>
-          <div class="acts">
-            ${t ? `<a class="btn btn-ink" href="${A.mapHref(t)}">${A.ICON.map}${A.esc(t.name)} на карте — этаж ${A.floorsOf(t).join(' и ')}</a>` : ''}
-            ${j.id === 'september' ? `<a class="btn btn-ink" href="#september">Участники акции</a>` : ''}
-            <a class="btn btn-line" href="${A.esc(j.source)}" target="_blank" rel="noopener">Первоисточник ${A.ICON.out}</a>
-          </div>
-        </div>
-      </article>`;
-    }
-    const list = $('#j-list');
-    function render(k) { list.innerHTML = items.filter((j) => k === 'all' || A.offerStatus(j)[0] === k).map(card).join(''); }
-    fEl.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-k]'); if (!b) return;
-      fEl.querySelectorAll('[data-k]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      render(b.dataset.k);
-    });
-    render('all');
-    if (location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 60); }
-    $('#sep-list').innerHTML = A.september.map(([n, d]) => `<li><b>${A.esc(n)}</b><span>${A.esc(d)}</span></li>`).join('');
-  })();
-  </script>
-</body>
+<body><p><a href="offers.html">Открыть акции и новости</a></p></body>
 </html>

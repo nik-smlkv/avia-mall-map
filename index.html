@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css?v=d5">
+  <link rel="stylesheet" href="assets/css/site.css?v=i20">
   <link rel="preload" href="assets/plans/floor0.jpg" as="image">
   <script type="importmap">
   { "imports": {
@@ -62,25 +62,39 @@
       <div class="arrivals">
         <div class="wrap arrivals-in">
           <a class="arr" href="visit.html#route"><span class="ico" data-ico="metro"></span><span><b>Метро «Аэродромная»</b><small>Подземный переход ведёт к нулевому этажу</small></span></a>
-          <a class="arr" href="visit.html#parking"><span class="ico" data-ico="parking"></span><span><b>Первые 2 часа бесплатно</b><small>Паркинг на двух уровнях, круглосуточно</small></span></a>
-          <a class="arr" href="visit.html#hours"><span class="ico" data-ico="clock"></span><span><b>10:00–22:00</b><small>Гипермаркет Green — с 08:00 до 23:00</small></span></a>
+          <a class="arr" href="visit.html#parking"><span class="ico" data-ico="parking"></span><span><b>Первые 2 часа бесплатно</b><small>Шесть уровней паркинга, круглосуточно</small></span></a>
+          <a class="arr" href="visit.html#hours"><span class="ico" data-ico="clock"></span><span><b>Центр 10:00–22:00</b><small>Гипермаркет Green 08:00–23:00</small></span></a>
         </div>
       </div>
     </section>
 
+    <!-- Акции и новости -->
+    <section class="sec" id="offers" aria-labelledby="j-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <h2 id="j-title">Акции и новости</h2>
+            <p class="lead">Скидки и события, на которые ещё можно успеть.</p>
+          </div>
+          <a class="more" href="offers.html">Все акции и новости <span data-ico="arrow"></span></a>
+        </div>
+        <div class="posters is-scroll" id="home-posters"></div>
+      </div>
+    </section>
+
     <!-- Табло -->
-    <section class="sec light" aria-labelledby="board-title">
+    <section class="sec light" style="padding-top:0" aria-labelledby="board-title">
       <div class="wrap">
         <div class="sec-head">
           <div>
             <h2 id="board-title">Табло магазинов</h2>
-            <p class="lead">Все места с официальных планов этажей. Нажмите на строку — откроем точку на карте.</p>
+            <p class="lead">Магазины, кафе и сервисы центра. Нажмите на строку, чтобы открыть страницу места.</p>
           </div>
           <a class="more" href="shops.html">Весь каталог <span data-ico="arrow"></span></a>
         </div>
         <div class="board">
           <div class="board-bar">
-            <div class="quick" id="board-filter" aria-label="Категории"></div>
+            <div id="board-filter"></div>
             <span class="board-clock" aria-label="Время в Минске" id="board-clock"></span>
           </div>
           <table class="board-table">
@@ -93,19 +107,8 @@
       </div>
     </section>
 
-    <!-- Журнал -->
-    <section class="sec" style="padding-top:0" aria-labelledby="j-title">
-      <div class="wrap">
-        <div class="sec-head">
-          <div>
-            <h2 id="j-title">Сейчас в центре</h2>
-            <p class="lead">Акции и новости магазинов со сроками. Завершённые предложения уходят в архив.</p>
-          </div>
-          <a class="more" href="journal.html">Весь журнал <span data-ico="arrow"></span></a>
-        </div>
-        <div class="posters is-scroll" id="home-posters"></div>
-      </div>
-    </section>
+    <!-- Instagram -->
+    <section class="sec night" aria-label="Avia Mall в Instagram"><div class="wrap insta" data-insta></div></section>
 
     <!-- Как добраться -->
     <section class="sec" style="background:var(--concrete)" aria-labelledby="r-title">
@@ -113,7 +116,7 @@
         <div class="sec-head">
           <div>
             <h2 id="r-title">Как добраться</h2>
-            <p class="lead">Метро выходит прямо в здание, на машине — въезд в паркинг с первыми двумя часами без оплаты.</p>
+            <p class="lead">Метро выходит прямо в здание, автобус останавливается рядом, а в паркинге первые два часа бесплатные.</p>
           </div>
           <a class="more" href="visit.html">Всё для визита <span data-ico="arrow"></span></a>
         </div>
@@ -142,6 +145,7 @@
             </table>
             <a class="btn btn-line" href="visit.html#parking" style="justify-self:start">Абонементы и правила</a>
           </div>
+          <div class="route-card bus-mini" data-bus-mini></div>
         </div>
       </div>
     </section>
@@ -192,10 +196,11 @@
 
   <footer data-site-footer></footer>
 
-  <script src="assets/js/data.js?v=d5"></script>
-  <script src="assets/js/geo.js?v=d5"></script>
-  <script src="assets/js/common.js?v=d5"></script>
-  <script src="assets/js/amenities.js?v=d5"></script>
-  <script type="module" src="assets/js/home.js?v=d5"></script>
+  <script src="assets/js/data.js?v=i20"></script>
+  <script src="assets/js/geo.js?v=i20"></script>
+  <script src="assets/js/common.js?v=i20"></script>
+  <script src="assets/js/transit.js?v=i20"></script>
+  <script src="assets/js/amenities.js?v=i20"></script>
+  <script type="module" src="assets/js/home.js?v=i20"></script>
 </body>
 </html>

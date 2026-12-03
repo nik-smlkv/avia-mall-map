@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Акции и новости — Avia Mall</title>
+  <meta name="description" content="Акции и новости магазинов Avia Mall, которые действуют сейчас или скоро начнутся.">
+  <meta name="theme-color" content="#07131f">
+  <link rel="icon" href="assets/img/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css?v=i20">
+</head>
+<body data-page="offers">
+  <header data-site-header></header>
+  <main id="main">
+    <section class="phead">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Навигация"><a href="index.html">Главная</a><span aria-hidden="true">/</span><span>Акции и новости</span></nav>
+        <h1>Акции и новости</h1>
+        <p class="lead">Скидки и события, на которые ещё можно успеть. Срок указан на каждой карточке.</p>
+      </div>
+      <div class="phead-runway" aria-hidden="true"></div>
+    </section>
+
+    <section class="sec" style="padding-top:clamp(28px,4vw,48px)">
+      <div class="wrap">
+        <div class="cats posters-filter"><div class="cats-top" id="o-filter" role="group" aria-label="Показать"></div><a class="more" href="map.html#deals=1"><span data-ico="map"></span>Акции на карте</a></div>
+        <div class="offers" id="o-list"></div>
+      </div>
+    </section>
+
+    <section class="sec night"><div class="wrap insta" data-insta></div></section>
+  </main>
+  <footer data-site-footer></footer>
+  <script src="assets/js/data.js?v=i20"></script>
+  <script src="assets/js/common.js?v=i20"></script>
+  <script>
+  (() => {
+    const A = window.AVIA;
+    const $ = (s) => document.querySelector(s);
+    const items = A.offers();
+    const F = [['all', 'Все', () => true], ['promo', 'Акции', (j) => !A.isNews(j)], ['news', 'Новости', A.isNews]];
+    const list = $('#o-list'), bar = $('#o-filter');
+    const card = (j, i) => {
+      const t = j.tenant && A.items.find((x) => x.id === j.tenant);
+      return `<article class="offer${i === 0 ? ' is-lead' : ''}" id="${j.id}">
+        <div class="offer-img">${A.offerImg(j)}</div>
+        <div class="offer-body">
+          <div class="meta"><span class="when${A.isNews(j) ? ' is-news' : ''}">${A.isNews(j) ? 'Новость' : A.esc(A.offerWhen(j))}</span><span>${t ? `<a href="${A.shopHref(t)}">${A.esc(t.name)}</a>, этаж ${A.floorsOf(t).join(' и ')}` : A.esc(j.brand)}</span></div>
+          <h2>${A.esc(j.title)}</h2>
+          <p>${A.esc(j.desc)}</p>
+          <div class="acts">
+            ${t ? `<a class="btn btn-ink" href="${A.routeHref(t, A.floorsOf(t)[0])}">${A.ICON.route}Как пройти</a>` : ''}
+            <a class="btn btn-line" href="${A.esc(j.source)}" target="_blank" rel="noopener">Условия ${A.ICON.out}</a>
+          </div>
+        </div>
+      </article>`;
+    };
+    function render(k) {
+      const on = items.filter(F.find((f) => f[0] === k)[2]);
+      bar.innerHTML = F.map(([id, l, fn]) => `<button type="button" data-k="${id}" aria-pressed="${id === k}">${l} <small>${items.filter(fn).length}</small></button>`).join('');
+      list.innerHTML = on.length ? on.map(card).join('') : `<p class="offers-empty">${k === 'news' ? 'Свежих новостей пока нет.' : 'Сейчас акций нет.'} Первыми они появляются в <a href="${A.INSTA}" target="_blank" rel="noopener">Instagram центра</a>.</p>`;
+    }
+    bar.addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (b) { render(b.dataset.k); bar.querySelector(`[data-k="${b.dataset.k}"]`).focus(); } });
+    render('all');
+    if (location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 60); }
+  })();
+  </script>
+</body>
+</html>

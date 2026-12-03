@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Карта центра и маршруты — Avia Mall</title>
-  <meta name="description" content="Объёмная карта Avia Mall: магазины в своих помещениях, входы, лифты, туалеты и пошаговый маршрут от метро или парковки до двери магазина.">
+  <meta name="description" content="Объёмная карта Avia Mall: магазины в своих помещениях, входы, лифты, туалеты и пошаговый маршрут от метро или места на паркинге до двери магазина.">
   <meta name="theme-color" content="#07131f">
   <link rel="icon" href="assets/img/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css?v=d5">
-  <link rel="stylesheet" href="assets/css/map.css?v=d5">
+  <link rel="stylesheet" href="assets/css/site.css?v=i20">
+  <link rel="stylesheet" href="assets/css/map.css?v=i20">
   <script type="importmap">
   { "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -34,16 +34,16 @@
             <label class="sr-only" for="map-q">Найти на карте</label>
             <div class="finder-box">
               <span aria-hidden="true" data-ico="search"></span>
-              <input id="map-q" type="search" placeholder="Найти магазин или услугу" autocomplete="off">
+              <input id="map-q" type="search" placeholder="Магазин, туалет или паркинг" autocomplete="off">
             </div>
           </div>
           <div class="side-cats" id="side-cats" role="group" aria-label="Категории"></div>
+          <button type="button" class="side-deals" id="side-deals" aria-pressed="false" hidden><span data-ico="deal"></span><b>Акции сейчас</b><small></small></button>
           <div class="side-head">
             <h2 id="side-title">Все этажи</h2>
             <span id="side-count"></span>
           </div>
           <ul class="side-list" id="side-list"></ul>
-          <ul class="map-legend" id="map-legend" aria-label="Цвета магазинов на карте"></ul>
         </div>
 
         <section class="way" id="route" aria-label="Маршрут" hidden>
@@ -54,16 +54,35 @@
           <div class="way-form">
             <div class="way-field">
               <label for="route-from">Откуда</label>
-              <input id="route-from" type="text" autocomplete="off" placeholder="Вход, магазин или лифт">
+              <input id="route-from" type="text" autocomplete="off" placeholder="Вход, паркинг или магазин">
               <ul class="way-options" id="route-from-list" hidden></ul>
             </div>
             <button type="button" class="way-swap" id="route-swap" aria-label="Поменять местами начало и конец"><span data-ico="swap"></span></button>
+            <div class="way-field is-via" data-via="0" hidden>
+              <label for="route-via0">По пути, остановка 1</label>
+              <input id="route-via0" type="text" autocomplete="off" placeholder="Куда зайти">
+              <ul class="way-options" id="route-via0-list" hidden></ul>
+              <button type="button" class="way-drop" data-drop="0" aria-label="Убрать остановку 1"><span data-ico="close"></span></button>
+            </div>
+            <div class="way-field is-via" data-via="1" hidden>
+              <label for="route-via1">По пути, остановка 2</label>
+              <input id="route-via1" type="text" autocomplete="off" placeholder="Куда зайти">
+              <ul class="way-options" id="route-via1-list" hidden></ul>
+              <button type="button" class="way-drop" data-drop="1" aria-label="Убрать остановку 2"><span data-ico="close"></span></button>
+            </div>
+            <div class="way-field is-via" data-via="2" hidden>
+              <label for="route-via2">По пути, остановка 3</label>
+              <input id="route-via2" type="text" autocomplete="off" placeholder="Куда зайти">
+              <ul class="way-options" id="route-via2-list" hidden></ul>
+              <button type="button" class="way-drop" data-drop="2" aria-label="Убрать остановку 3"><span data-ico="close"></span></button>
+            </div>
             <div class="way-field">
               <label for="route-to">Куда</label>
-              <input id="route-to" type="text" autocomplete="off" placeholder="Магазин или туалет">
+              <input id="route-to" type="text" autocomplete="off" placeholder="Магазин, туалет или паркинг">
               <ul class="way-options" id="route-to-list" hidden></ul>
             </div>
           </div>
+          <button type="button" class="way-add" id="route-add"><span data-ico="plus"></span>Зайти по пути</button>
           <label class="way-lift"><input type="checkbox" id="route-lift"><span><b>Без эскалаторов</b><small>С коляской, тележкой или на кресле: только лифты</small></span></label>
           <div class="way-result" id="route-result" aria-live="polite"></div>
         </section>
@@ -77,6 +96,7 @@
       <div class="stage-top">
         <div class="stage-floor" aria-live="polite"><span class="lvl" id="sf-lvl">0–3</span><span><b id="sf-title">Весь центр</b><small id="sf-note">Выберите этаж</small></span></div>
         <div class="stage-tools">
+          <button type="button" class="btn btn-here" id="here-open" aria-label="Где я"><span data-ico="here"></span><b>Где я</b></button>
           <button type="button" class="btn btn-signal" id="route-open"><span data-ico="route"></span>Маршрут</button>
           <div class="seg" role="group" aria-label="Вид">
             <button type="button" data-view="tilt" aria-pressed="true">3D</button>
@@ -93,15 +113,27 @@
           <button type="button" id="z-reset" aria-label="Показать весь центр" title="Весь центр"><span data-ico="map"></span></button>
         </div>
       </div>
+      <div class="player" id="player" role="group" aria-label="Показ маршрута" hidden>
+        <div class="player-bar" aria-hidden="true"><i id="player-bar"></i><b id="player-plane" data-ico="plane"></b></div>
+        <div class="player-ctl">
+          <button type="button" data-play="prev" aria-label="Предыдущий шаг"><span data-ico="prev"></span></button>
+          <button type="button" class="is-main" data-play="toggle" aria-label="Пауза"></button>
+          <button type="button" data-play="next" aria-label="Следующий шаг"><span data-ico="next"></span></button>
+        </div>
+        <div class="player-now"><span class="st-ico" id="player-ico"></span><p id="player-text"></p></div>
+        <div class="player-legs" id="player-legs" role="group" aria-label="Этажи на пути"></div>
+        <button type="button" class="player-x" data-play="close" aria-label="Закрыть маршрут"><span data-ico="close"></span></button>
+      </div>
       <div class="map-pass" id="map-pass" aria-live="polite"></div>
       <p class="stage-help">Тяните, чтобы сдвинуть. Правая кнопка вращает, колесо приближает</p>
     </section>
   </main>
 
-  <script src="assets/js/data.js?v=d5"></script>
-  <script src="assets/js/geo.js?v=d5"></script>
-  <script src="assets/js/common.js?v=d5"></script>
-  <script src="assets/js/amenities.js?v=d5"></script>
-  <script type="module" src="assets/js/map.js?v=d5"></script>
+  <script src="assets/js/data.js?v=i20"></script>
+  <script src="assets/js/geo.js?v=i20"></script>
+  <script src="assets/js/park.js?v=i20"></script>
+  <script src="assets/js/common.js?v=i20"></script>
+  <script src="assets/js/amenities.js?v=i20"></script>
+  <script type="module" src="assets/js/map.js?v=i20"></script>
 </body>
 </html>

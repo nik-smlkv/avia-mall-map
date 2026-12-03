@@ -1,4 +1,4 @@
-import { createMall, FLOORS, buildLift } from './mall3d.js?v=d5';
+import { createMall, FLOORS, buildLift } from './mall3d.js?v=i20';
 
 const A = window.AVIA;
 const $ = (s) => document.querySelector(s);
@@ -34,7 +34,7 @@ createMall(stage, { mode: 'hero' })
     m.on('floor', (n) => {
       setLift(n);
       const f = FLOORS.find((x) => x.n === n);
-      hint.textContent = n === null ? 'Нажмите на этаж, чтобы раскрыть его' : `${f.title}: ${f.note.toLowerCase()}`;
+      hint.textContent = n === null ? 'Нажмите на этаж, чтобы раскрыть его' : `${f.title}: ${A.lower1(f.note)}`;
     });
     m.on('select', showPass);
     pending.splice(0).forEach((fn) => fn(m));
@@ -55,9 +55,7 @@ document.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('clic
 }));
 
 /* ── Табло ── */
-const FILTERS = [['all', 'Все'], ['fashion', 'Одежда'], ['shoes', 'Обувь'], ['beauty', 'Косметика'], ['groceries', 'Продукты'], ['health', 'Аптеки и оптика'], ['services', 'Банки и услуги']];
-const fEl = $('#board-filter');
-fEl.innerHTML = FILTERS.map(([k, l], i) => `<button type="button" class="chip" data-cat="${k}" aria-pressed="${i === 0}">${l}</button>`).join('');
+A.catBar($('#board-filter'), { count: false, onChange: (v) => renderBoard(v, true) });
 const body = $('#board-body');
 const ROWS = 10;
 // крупные и узнаваемые — первыми
@@ -69,24 +67,12 @@ function sorted(list) {
   });
 }
 function renderBoard(cat, animate) {
-  const list = sorted(cat === 'all' ? A.items : A.items.filter((i) => i.cat === cat));
+  const list = sorted(A.items.filter((i) => A.inCat(i, cat)));
   body.innerHTML = A.boardRows(list.slice(0, ROWS));
   $('#board-count').textContent = `Показано ${Math.min(ROWS, list.length)} из ${list.length}`;
   if (animate) A.flipIn(body, { stagger: 40, dur: 360 });
 }
-fEl.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-cat]');
-  if (!b) return;
-  fEl.querySelectorAll('[data-cat]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-  renderBoard(b.dataset.cat, true);
-});
-body.addEventListener('click', (e) => {
-  const tr = e.target.closest('tr[data-id]');
-  if (tr) location.href = A.mapHref(A.items.find((x) => x.id === tr.dataset.id));
-});
-body.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' || e.key === ' ') { const tr = e.target.closest('tr[data-id]'); if (tr) { e.preventDefault(); tr.click(); } }
-});
+A.boardClicks(body);
 renderBoard('all', false);
 A.boardClock($('#board-clock'));
 const io = new IntersectionObserver(([en]) => {
@@ -94,7 +80,7 @@ const io = new IntersectionObserver(([en]) => {
 }, { threshold: 0.35 });
 io.observe($('.board'));
 
-/* ── Журнал ── */
-const order = { live: 0, soon: 1, news: 2, past: 3 };
-const posters = [...A.journal].sort((a, b) => order[A.offerStatus(a)[0]] - order[A.offerStatus(b)[0]]).slice(0, 4);
-$('#home-posters').innerHTML = posters.map((j) => A.posterHTML(j, `journal.html#${j.id}`)).join('');
+/* ── Акции и новости ── */
+const posters = A.offers().slice(0, 4);
+$('#home-posters').innerHTML = posters.map(A.posterHTML).join('');
+$('#offers').hidden = !posters.length;

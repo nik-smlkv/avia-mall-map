@@ -10,7 +10,7 @@
     trav: { group: 'esc', label: 'Траволатор', ico: 'trav' },
     metro: { group: 'exit', label: 'Выход к метро «Аэродромная»', ico: 'metro' },
     exit: { group: 'exit', label: 'Выход на улицу', ico: 'exit' },
-    parking: { group: 'exit', label: 'Выход на паркинг', ico: 'parking' },
+    parking: { group: 'exit', label: 'Вход с паркинга', ico: 'parking' },
   };
   A.AMEN_GROUPS = [
     ['exit', 'Входы', 'exit'],
@@ -38,6 +38,8 @@
     esc: ['эскалатор', 'траволатор', 'лестниц', 'подняться'],
     exit: ['выход', 'вход', 'метро', 'аэродромн', 'паркинг', 'парковк', 'стоянк'],
   };
+  const PARK_KEYS = ['паркинг', 'парковк', 'стоянк', 'машин', 'автомоб', 'припарк'];
+  A.isParkQuery = (q) => { const n = (q || '').toLowerCase().trim(); return n.length >= 3 && PARK_KEYS.some((k) => k.startsWith(n) || n.startsWith(k)); };
   A.searchAmen = function (q) {
     const n = (q || '').toLowerCase().replace(/ё/g, 'е').trim();
     if (n.length < 3) return [];

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>QR-таблички «Вы здесь» — Avia Mall</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Таблички с QR-кодами для входов, лифтов и паркинга Avia Mall.">
+  <meta name="theme-color" content="#07131f">
+  <link rel="icon" href="assets/img/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css?v=i20">
+  <style>
+    .qr-tools { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; margin-bottom: 28px; }
+    .qr-tools label { flex: 1 1 420px; font-size: .9rem; color: var(--steel); }
+    .qr-tools input { display: block; width: 100%; height: 48px; margin-top: 6px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font: 500 1rem var(--f-text); }
+    .qr-warn { flex-basis: 100%; padding: 12px 16px; border-radius: 8px; background: #fff1c2; color: #4d3600; }
+    .qr-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+    .qr-sign { display: flex; flex-direction: column; aspect-ratio: 148 / 210; padding: 7%; background: var(--night); color: var(--on-night); border-radius: 12px; overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; container-type: inline-size; }
+    .qr-sign header { display: flex; justify-content: space-between; align-items: center; }
+    .qr-sign header img { width: 38cqw; }
+    .qr-sign .lvl { font-size: 8cqw; }
+    .qr-sign h2 { margin: 6cqw 0 1.5cqw; font-size: 9.6cqw; }
+    .qr-sign p { color: #c9d8e5; font-size: 4.4cqw; line-height: 1.35; }
+    .qr-code { width: 62cqw; margin: auto auto 0; padding: 3.4cqw; border-radius: 3cqw; background: #fff; }
+    .qr-code svg { display: block; width: 100%; height: auto; }
+    .qr-sign footer { margin-top: auto; font-weight: 600; font-size: 4.4cqw; text-align: center; color: var(--signal); }
+    @page { size: A5 portrait; margin: 0; }
+    @media print {
+      body > header, body > footer, .phead, .qr-tools { display: none !important; }
+      body, .sec, .wrap { padding: 0 !important; margin: 0 !important; max-width: none !important; background: #fff; }
+      .qr-list { display: block; }
+      .qr-sign { width: 148mm; height: 209.5mm; aspect-ratio: auto; border-radius: 0; break-after: page; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body data-page="qr">
+  <header data-site-header></header>
+  <main id="main">
+    <section class="phead"><div class="wrap">
+      <h1>Таблички «Вы здесь»</h1>
+      <p class="lead">Для сотрудников центра. Гость наводит камеру на код, и карта сразу знает, где он стоит. Формат А5, печатайте без полей и с фоном.</p>
+    </div><div class="phead-runway" aria-hidden="true"></div></section>
+    <section class="sec" style="padding-top:clamp(28px,4vw,48px)"><div class="wrap">
+      <div class="qr-tools">
+        <label>Адрес карты, который попадёт в код<input id="qr-base" type="url" spellcheck="false"></label>
+        <button type="button" class="btn btn-ink" id="qr-print">Напечатать все</button>
+        <p class="qr-warn" id="qr-warn" hidden>Сейчас в кодах адрес этого компьютера, с телефона гостя он не откроется. Перед печатью впишите адрес сайта.</p>
+      </div>
+      <div class="qr-list" id="qr-list"></div>
+    </div></section>
+  </main>
+  <footer data-site-footer></footer>
+  <script src="assets/js/data.js?v=i20"></script>
+  <script src="assets/js/geo.js?v=i20"></script>
+  <script src="assets/js/common.js?v=i20"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+  <script>
+  (() => {
+    const A = window.AVIA, G = window.AVIA_GEO, $ = (s) => document.querySelector(s);
+    const spots = [
+      ...G.entries.map((e, i) => ({ key: `entry${i}`, lvl: e.f, name: e.name })),
+      ...G.links.flatMap((l, i) => (l.t === 'lift' ? Object.keys(l.at).map((f) => ({ key: `lift${i}@${f}`, lvl: f, name: l.name })) : [])),
+      ...[1, 2, 3, 4, 5, 6].map((n) => ({ key: `P${n}`, lvl: `P${n}`, name: `Паркинг, уровень P${n}` })),
+    ];
+    const base = $('#qr-base');
+    base.value = new URL('map.html', location.href).href.split('#')[0];
+    function draw() {
+      const url = base.value.trim();
+      $('#qr-warn').hidden = !/localhost|127\.0\.0\.1|^file:/.test(url);
+      $('#qr-list').innerHTML = spots.map((s) => {
+        const q = qrcode(0, 'M'); q.addData(`${url}#at=${s.key}`); q.make();
+        return `<article class="qr-sign"><header><img src="assets/img/logo.png" alt="Avia Mall"><span class="lvl">${s.lvl}</span></header>
+          <h2>Вы здесь</h2><p>${A.esc(s.name)}</p>
+          <div class="qr-code">${q.createSvgTag({ scalable: true, margin: 0 })}</div><footer>Наведите камеру, карта покажет дорогу</footer></article>`;
+      }).join('');
+    }
+    base.addEventListener('input', draw);
+    $('#qr-print').addEventListener('click', () => window.print());
+    draw();
+  })();
+  </script>
+</body>
+</html>
