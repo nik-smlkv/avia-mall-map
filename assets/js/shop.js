@@ -1,6 +1,6 @@
 /* Страница магазина: shop.html?id=caprice. Всё собирается из data.js и плана, отдельного файла на магазин нет. */
-import { createMall, FLOORS } from './mall3d.js?v=i20';
-import { createRouter } from './route.js?v=i20';
+import { createMall, FLOORS } from './mall3d.js?v=i23';
+import { createRouter } from './route.js?v=i23';
 
 const A = window.AVIA, I = A.ICON;
 const main = document.querySelector('#main');

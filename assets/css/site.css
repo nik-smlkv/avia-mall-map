@@ -480,6 +480,16 @@ a.tile:hover { box-shadow: 0 0 0 1.5px var(--ink); }
 
 /* Подписи на объёмной карте: общие для главной и страницы карты */
 .unit-label { position: absolute; left: 0; top: 0; padding: 2px 4px; border: 0; background: none; color: #fff; font: 600 12px/1.08 var(--f-text); white-space: pre; text-align: center; translate: -50% -50%; pointer-events: auto; cursor: pointer; text-shadow: 0 0 3px #06131f, 0 0 6px #06131f, 0 1px 2px #06131f; }
+/* имена магазинов на полу своих помещений. Размер и место считает mall3d.js по видимому полу, поэтому имя не заходит на стены */
+.name-layer { position: absolute; inset: 0; pointer-events: none; }
+.unit-sign { position: absolute; left: 0; top: 0; color: #fff; }
+.unit-sign svg, .unit-sign img { display: block; width: 100%; height: 100%; } .unit-sign svg { overflow: visible; }
+.unit-sign text { fill: currentColor; text-rendering: geometricPrecision; font: 700 100px "Sofia Sans Extra Condensed", "Golos Text", sans-serif; }
+.unit-sign.is-big text { font-weight: 800; }
+.name-layer.is-ink .unit-sign { color: #06131f; }
+.name-layer.is-ink .unit-sign img { filter: brightness(0); }
+.unit-label.is-tip:not(.is-selected) { z-index: 3; translate: -50% calc(-100% - 8px); padding: 5px 8px; border-radius: 5px; background: var(--night); text-shadow: none; box-shadow: 0 0 0 1px var(--night-line), 0 4px 12px rgba(0, 0, 0, .35); }
+.unit-label.is-tip:not(.is-selected)::after { content: ""; position: absolute; left: 50%; bottom: -4px; width: 8px; height: 8px; margin-left: -4px; background: var(--night); transform: rotate(45deg); }
 .unit-label.is-hover { z-index: 3; background: var(--night); border-radius: 4px; }
 .unit-label.is-dim { opacity: .35; }
 .unit-label.is-selected { z-index: 4; translate: -50% calc(-50% - 26px); background: var(--signal); color: var(--signal-ink); text-shadow: none; padding: 8px 12px; border-radius: 5px; box-shadow: 0 8px 22px rgba(0, 0, 0, .45); }

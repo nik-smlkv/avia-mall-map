@@ -5,8 +5,9 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { buildDecks, buildGhost, buildCar } from './deck3d.js?v=i20';
-import { buildPlane, pathMaterial } from './flight.js?v=i20';
+import { buildDecks, buildGhost, buildCar } from './deck3d.js?v=i23';
+import { buildPlane, pathMaterial } from './flight.js?v=i23';
+import { LOGOS } from './logos.js?v=i23';
 
 export const FLOORS = [
   { n: 0, title: 'Этаж 0', note: 'Выход к метро, Green, галерея' },
@@ -109,6 +110,8 @@ export async function createMall(container, opts = {}) {
   const overlay = document.createElement('div');
   overlay.className = 'mall-overlay';
   container.appendChild(overlay);
+  const nameLayer = document.createElement('div');                  // имена на полу помещений, ниже всех остальных меток
+  nameLayer.className = 'name-layer'; nameLayer.setAttribute('aria-hidden', 'true'); overlay.appendChild(nameLayer);
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(C.bg, 700, 1500);
@@ -211,8 +214,9 @@ export async function createMall(container, opts = {}) {
       el.addEventListener('click', (e) => { e.stopPropagation(); api.select(item.id, d.n); });
       el.addEventListener('pointerenter', () => setHover(rec)); el.addEventListener('pointerleave', () => setHover(null));
       overlay.appendChild(el);
-      Object.assign(rec, { anchor, el });
-      pins.push(rec);
+      const sg = document.createElement('span'); sg.className = 'unit-sign'; sg.style.display = 'none'; nameLayer.appendChild(sg);
+      Object.assign(rec, { anchor, el, sg });
+      pins.push(rec); rec.no = pins.length;
       return rec;
     }).filter(Boolean);
     const b = boundsOf(d.slab.flatMap((r) => r[0]));
@@ -585,7 +589,10 @@ export async function createMall(container, opts = {}) {
   }).filter(Boolean);
 
   const api = {
-    floors, decks, pins, camera, controls, renderer,
+    floors, decks, pins, camera, controls, renderer, scene,
+    names: () => pins.filter((r) => r.box).map((r) => ({ id: r.item.id, floor: r.floor, mesh: r.mesh, box: r.box, em: r.sign.o.img ? null : r.px, lines: r.sign.o.n, rot: !!r.sign.o.rot, top: r.sign.y })),   // для проверки tools/test_names.mjs
+    get nameCost() { return Math.round(fitCost); },
+    get settled() { return !stale && !fly; },
     on(ev, cb) { (listeners[ev] ||= []).push(cb); return api; },
     get floor() { return activeFloor; },
     get selected() { return selected && { item: selected.item, floor: selected.floor }; },
@@ -615,7 +622,7 @@ export async function createMall(container, opts = {}) {
       amens.forEach((m) => { m.near = false; m.el.classList.remove('is-near'); });
       if (!o.silent) emit('select', null);
     },
-    setFilter(fn, tag = '') { filterFn = fn; pins.forEach((p) => { p.match = !fn || fn(p.item); const t = fn && p.match ? tag : ''; if ((p.tag || '') !== t) { p.tag = t; p.fit = null; } }); repaint(); },   // tag — значок перед именем подходящих
+    setFilter(fn, tag = '') { filterFn = fn; filterNo++; nameLayer.classList.toggle('is-ink', !!fn); pins.forEach((p) => { p.match = !fn || fn(p.item); const t = fn && p.match ? tag : ''; if ((p.tag || '') !== t) { p.tag = t; p.fit = null; } }); repaint(); },   // tag — значок перед именем подходящих
     setAmenities(gs) { amenOn.clear(); gs.forEach((g) => amenOn.add(g)); amens.forEach((m) => m.el.classList.toggle('show-label', amenOn.has(m.a.group))); dirty(); },
     setView(kind) {
       tilt = kind !== 'top';
@@ -765,6 +772,113 @@ export async function createMall(container, opts = {}) {
     for (const k of sp) { const a = n.slice(0, k), b = n.slice(k + 1), w = Math.max(textW(a, 100), textW(b, 100)); if (!two || w < two.w) two = { t: `${a}\n${b}`, w }; }
     return (r.fit = { one: { t: n, w: textW(n, 100) }, two });
   };
+  // ── имена на полу ──
+  // Карта невидимо рисует саму себя: пол каждого магазина залит его номером, а стены, витрины, колонны и лестницы чёрные.
+  // Имя ставится только на пиксели своего номера, поэтому оно не заходит ни на стену, ни к соседу, под каким углом ни смотри
+  const BIG = 120, NAME_FONT = '"Sofia Sans Extra Condensed", "Golos Text", sans-serif';
+  const fitDir = new THREE.Vector3(), nowDir = new THREE.Vector3();
+  let filterNo = 0, stale = true, lastSig = '', fitAt = 0, fitCost = 0, ids = null;
+  function namePlan() {
+    const black = new THREE.MeshBasicMaterial({ color: 0, side: THREE.DoubleSide }), sc = new THREE.Scene(), parts = [];
+    for (const f of levels) {
+      const g = new THREE.Group(), own = new Set((f.units || []).filter((r) => !r.u.k).map((r) => r.mesh));
+      f.group.updateMatrixWorld(true);
+      f.group.traverse((o) => {
+        if (!o.isMesh || o.isInstancedMesh || own.has(o) || o.renderOrder > 3) return;
+        const m = new THREE.Mesh(o.geometry, black); m.matrixAutoUpdate = false; m.matrix.copy(f.group.matrixWorld).invert().multiply(o.matrixWorld); g.add(m);
+      });
+      for (const r of f.units || []) {
+        const c = new THREE.Color().setRGB((r.no & 255) / 255, (r.no >> 8) / 255, 1, THREE.LinearSRGBColorSpace);
+        r.sy = (r.u.k ? 1.17 : 0.16) + 0.03;
+        g.add(new THREE.Mesh(flat([r.u.p, ...r.u.h], r.sy), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide, fog: false })));
+      }
+      sc.add(g); parts.push([f, g]);
+    }
+    return { sc, parts, rt: new THREE.WebGLRenderTarget(4, 4), px: null };
+  }
+  // варианты записи: логотип крупного магазина или имя в одну, две строки, по слову в строке, а в узкой комнате и вдоль неё
+  function spell(r) {
+    if (r.spell) return r.spell;
+    const big = r.area >= BIG, name = r.item.name.toUpperCase(), words = name.split(' '), wt = big ? 800 : 700, STEP = 0.86, sets = [[name]];
+    for (let i = 1; i < words.length; i++) sets.push([words.slice(0, i).join(' '), words.slice(i).join(' ')]);
+    if (words.length > 2) sets.push(words);
+    measure.font = `${wt} 100px ${NAME_FONT}`;
+    const text = [];
+    for (const t of sets) {
+      const m = t.map((x) => measure.measureText(x)), w = Math.max(...m.map((x) => x.actualBoundingBoxLeft + x.actualBoundingBoxRight)), up = m[0].actualBoundingBoxAscent, h = up + (t.length - 1) * STEP * 100 + m[t.length - 1].actualBoundingBoxDescent;
+      const body = t.map((x, i) => `<text x="${((w - m[i].actualBoundingBoxRight + m[i].actualBoundingBoxLeft) / 2).toFixed(1)}" y="${(up + i * STEP * 100).toFixed(1)}">${A.esc(x)}</text>`).join('');
+      text.push({ w: w / 100, h: h / 100, n: t.length, k: t.length > 1 ? 0.93 : 1, html: `<svg viewBox="0 0 ${w.toFixed(1)} ${h.toFixed(1)}">${body}</svg>` });
+      text.push({ w: h / 100, h: w / 100, n: t.length, rot: true, k: t.length > 1 ? 0.68 : 0.74, html: `<svg viewBox="0 0 ${h.toFixed(1)} ${w.toFixed(1)}"><g transform="translate(0 ${w.toFixed(1)}) rotate(-90)">${body}</g></svg>` });
+    }
+    const a = big && !/bank/.test(r.item.id) && LOGOS[r.item.id];
+    r.sg.classList.toggle('is-big', big);
+    return (r.spell = { big, text, logo: a ? { w: a, h: 1, n: 1, k: 1, img: true, html: `<img src="assets/img/logos/${r.item.id}.png" alt="">` } : null });
+  }
+  const pxPerM = (x, y, z) => { v3.set(x, y, z).applyMatrix4(camera.matrixWorldInverse); return ch / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / Math.max(1, -v3.z); };
+  let sums = new Int32Array(1);
+  function fitNames(recs, holes) {
+    const t0 = performance.now(), N = (ids ||= namePlan()), q = Math.min(2, Math.max(0.6, Math.sqrt(1.4e6 / (cw * ch)))), w = Math.round(cw * q), h = Math.round(ch * q), qx = w / cw, qy = h / ch;
+    if (N.rt.width !== w || N.rt.height !== h) { N.rt.setSize(w, h); N.px = new Uint8Array(w * h * 4); N.id = new Uint16Array(w * h); }
+    for (const [f, g] of N.parts) { g.visible = f.show && f.group.visible; g.position.y = f.y; }
+    renderer.setRenderTarget(N.rt); renderer.setClearColor(0, 1); renderer.render(N.sc, camera);
+    renderer.readRenderTargetPixels(N.rt, 0, 0, w, h, N.px);
+    renderer.setRenderTarget(null); renderer.setClearColor(C.bg, 1);
+    const id = N.id, px = new Uint32Array(N.px.buffer), st = new Map(recs.map((r) => [r.no, [1e9, 1e9, -1, -1, 0, 0, 0]]));
+    for (let y = 0; y < h; y++) for (let i = y * w, e = i + w, o = (h - 1 - y) * w; i < e; i++, o++) id[i] = px[o] & 0xffff;
+    for (const b of holes) for (let y = Math.max(0, Math.floor(b[1] * qy)), y1 = Math.min(h, Math.ceil(b[3] * qy)); y < y1; y++) id.fill(0, y * w + Math.min(w, Math.max(0, Math.floor(b[0] * qx))), y * w + Math.min(w, Math.max(0, Math.ceil(b[2] * qx))));
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0, p = -1, s = null; x < w; x++, i++) { const v = id[i]; if (!v) continue; if (v !== p) { p = v; s = st.get(v); } if (!s) continue; if (x < s[0]) s[0] = x; if (y < s[1]) s[1] = y; if (x > s[2]) s[2] = x; if (y > s[3]) s[3] = y; s[4]++; s[5] += x; s[6] += y; }
+    for (const r of recs) {
+      const s = st.get(r.no), old = r.sign; r.sign = null;
+      if (s[4] < 12) continue;
+      const bw = s[2] - s[0] + 1, bh = s[3] - s[1] + 1, S = bw + 1, mx = s[5] / s[4] - s[0], my = s[6] / s[4] - s[1];
+      if (sums.length < S * (bh + 1)) sums = new Int32Array(S * (bh + 1) * 2);
+      const I = sums; I.fill(0, 0, S);
+      for (let y = 0; y < bh; y++) { let a = 0, o = (y + 1) * S, i = (s[1] + y) * w + s[0]; I[o] = 0; for (let x = 0; x < bw; x++) { if (id[i + x] === r.no) a++; I[o + x + 1] = I[o + x + 1 - S] + a; } }
+      const full = (x, y, a, b) => I[(y + b) * S + x + a] - I[y * S + x + a] - I[(y + b) * S + x] + I[y * S + x] === a * b;
+      const size = (o, em) => { const m = o.img ? 2 + em * 0.16 : 1 + em * 0.24; return [Math.ceil((o.w * em + m * 2) * qx), Math.ceil((o.h * em + m * 2) * qy)]; };          // поле вокруг имени
+      const seek = (o, em, best) => {
+        const [a, b] = size(o, em); if (a > bw || b > bh) return null;
+        const g = Math.max(1, Math.floor(Math.min(a, b) / 14)); let at3 = null, d = 1e18;
+        for (let y = 0; y <= bh - b; y += g) for (let x = 0; x <= bw - a; x += g) { if (best) { const e = (x + a / 2 - mx) ** 2 + (y + b / 2 - my) ** 2; if (e < d && full(x, y, a, b)) { d = e; at3 = [x + a / 2, y + b / 2]; } } else if (full(x, y, a, b)) return true; }
+        return at3;
+      };
+      const P = spell(r), y3 = at(r.floor).y + r.sy, c = r.u.c, scale = pxPerM(c[0], y3, c[1]);
+      const most = (o, cap) => { if (seek(o, cap)) return cap; let lo = 0, hi = cap; for (let i = 0; i < 8; i++) { const m = (lo + hi) / 2; if (seek(o, m)) lo = m; else hi = m; } return lo; };
+      const capT = Math.min(P.big ? 64 : 32, (P.big ? 0.7 : 0.85) * Math.cbrt(r.area) * scale);
+      let win = null;
+      if (P.logo) { const o = P.logo, em = most(o, Math.min(2.2 * Math.pow(r.area, 0.3) / Math.sqrt(o.w) * scale, 420 / o.w, 190)); if (em >= 6 && em * o.w >= 14) win = { o, em, v: em }; }
+      if (!win) for (const o of P.text) { if (win && capT * o.k <= win.v) continue; const em = most(o, capT); if (em * o.k > (win ? win.v : 0)) win = { o, em, v: em * o.k }; }
+      if (!win || win.em < 2.5) continue;
+      // прежнее место оставляем, пока оно почти не хуже: имена не прыгают при каждом движении карты
+      if (old && (old.o.img || false) === (win.o.img || false)) {
+        const k = pxPerM(old.p.x, at(r.floor).y + r.sy, old.p.z), em = Math.min(old.m * k, P.big && !old.o.img ? 64 : old.o.img ? 420 / old.o.w : 32), z = project(old.p, r.floor), [a, b] = size(old.o, em);
+        if (z && em * old.o.k >= win.v * 0.88) { const x = Math.floor(z[0] * qx - a / 2) - s[0], y = Math.floor(z[1] * qy - b / 2) - s[1]; if (x >= 0 && y >= 0 && x + a + 1 <= bw && y + b + 1 <= bh && full(x, y, a + 1, b + 1)) { old.m = em / k; r.sign = old; continue; } }
+      }
+      const pos = seek(win.o, win.em, true); if (!pos) continue;
+      // центр имени — точка на полу: при движении карты имя едет вместе с помещением
+      v3.set((s[0] + pos[0]) / w * 2 - 1, 1 - (s[1] + pos[1]) / h * 2, 0.5).unproject(camera).sub(camera.position);
+      const t = (y3 - camera.position.y) / v3.y, p = new THREE.Vector3(camera.position.x + v3.x * t, r.sy, camera.position.z + v3.z * t);
+      r.sign = { o: win.o, p, m: win.em / pxPerM(p.x, y3, p.z), y: r.sy };
+    }
+    camera.getWorldDirection(fitDir);
+    fitCost = performance.now() - t0; fitAt = performance.now();
+  }
+  function drawNames(recs, holes, plane = null) {
+    const now = performance.now(), e = camera.matrixWorld.elements, sig = [...e].map((x) => x.toFixed(3)).join() + [cw, ch, padCur.toFixed(1), padBCur.toFixed(1), activeFloor, filterNo, recs.length, selected ? selected.rec.no : 0, levels.filter((f) => f.show).map((f) => f.y.toFixed(2) + f.group.visible)].join() + blocks.flat().map(Math.round).join();
+    const still = sig === lastSig; lastSig = sig; if (!still) stale = true;
+    if (stale && recs.length && (still || now - fitAt > Math.max(110, fitCost * 7))) { fitNames(recs, holes); stale = !still; }
+    if (!recs.length) stale = false; if (stale) dirty(2);
+    // пока камера поворачивается, стены закрывают пол иначе: до нового расчёта имя чуть меньше
+    const ease2 = stale ? 0.96 - Math.min(0.5, camera.getWorldDirection(nowDir).angleTo(fitDir) * 3) : 1, on = new Set(recs);
+    for (const r of pins) {
+      const g = on.has(r) && r.sign, s = g ? project(g.p, r.floor) : null; r.box = null;
+      if (!s) { put(r.sg, null); continue; }
+      const em = g.m * pxPerM(g.p.x, at(r.floor).y + g.y, g.p.z) * ease2, w = g.o.w * em, h = g.o.h * em, b = [s[0] - w / 2, s[1] - h / 2, s[0] + w / 2, s[1] + h / 2];
+      if (holes.some((q) => over(b, q)) || (plane && over(b, plane)) || b[2] < 0 || b[0] > cw || b[3] < 0 || b[1] > ch) { put(r.sg, null); continue; }
+      if (r.sgo !== g.o) { r.sgo = g.o; r.sg.innerHTML = g.o.html; }
+      r.sg.style.width = `${w.toFixed(2)}px`; r.sg.style.height = `${h.toFixed(2)}px`; put(r.sg, [b[0], b[1]]); r.box = b; r.px = em;
+    }
+  }
   const spare = (q) => q === bayPin && (q.key === carPin.key || (!!route && route.from.key === q.key));      // место уже подписано машиной или «Стартом»
   // панели поверх карты: под ними ничего не подписываем
   let blocks = [], blocksAt = 0;
@@ -804,6 +918,7 @@ export async function createMall(container, opts = {}) {
       list.push([r, s]);
     }
     const show = (r, s, o, size) => { if (r.txt !== o.t) { r.el.textContent = o.t; r.txt = o.t; } if (r.fs !== size) { r.el.style.fontSize = `${size}px`; r.fs = size; } put(r.el, s); };
+    for (const [r] of list) r.el.classList.remove('is-tip');
     const main = list.find(([r]) => isSel(r));
     if (main) { const [r, s] = main, f = fitOf(r).one, w = f.w * 0.15 / 2 + 14, b = [s[0] - w, s[1] - 44, s[0] + w, s[1] - 4]; if (ui.some((q) => over(b, q))) put(r.el, null); else { show(r, s, f, 15); take(b); } }
 
@@ -861,7 +976,25 @@ export async function createMall(container, opts = {}) {
     const isOn = (m) => amenOn.has(m.a.group) || m.near;
     for (const m of amens) if (isOn(m)) icon(m, true);
 
-    // магазины: крупные первыми. Имя должно помещаться в своё помещение, иначе оно читается как имя соседа
+    // этаж: имена лежат на полу своих помещений
+    const inRoom = single ? list.map(([r]) => r).filter((r) => !isSel(r) && (r.match || !filterFn)) : [];
+    drawNames(inRoom, [...ui, ...placed], fly2 && [fly2[0] - 22, fly2[1] - 22, fly2[0] + 22, fly2[1] + 22]);
+    if (single) {
+      for (const r of inRoom) if (r.box) take([r.box[0] - 1, r.box[1] - 1, r.box[2] + 1, r.box[3] + 1]);
+      // выбранная категория: если имя внутри слишком мелкое, над помещением встаёт указатель. То же при наведении
+      const small = (r) => !r.box || Math.min(r.px * (r.sign.o.img ? 1 : 1), 99) < (r === hover ? 13 : 10);
+      const tips = list.filter(([r]) => !isSel(r) && ((r === hover && small(r)) || (filterFn && r.match && small(r)))).sort((a, b) => (b[0] === hover) - (a[0] === hover) || b[0].area - a[0].area), set = new Set();
+      for (const [r, s] of tips) {
+        const f = fitOf(r).one, w = f.w * 0.12 / 2 + 9, b = [s[0] - w, s[1] - 34, s[0] + w, s[1] - 2];
+        if (r !== hover && (clash(b) || b[0] < 2 || b[2] > cw - 2)) continue;
+        set.add(r); r.el.classList.add('is-tip'); show(r, s, f, 12); take(b);
+      }
+      for (const [r] of list) if (!isSel(r) && !set.has(r)) put(r.el, null);
+      for (const m of amens) if (!isOn(m)) icon(m, false);
+      return;
+    }
+
+    // все этажи сразу: подписаны только найденные. Крупные первыми. Имя должно помещаться в своё помещение, иначе оно читается как имя соседа
     const rank = (r) => (r === hover ? 5e5 : 0) + (filterFn && r.match ? 1e5 : 0) + r.area;
     list.sort((a, b) => rank(b[0]) - rank(a[0]));
     // выбранная категория: имя не закрывает цветное помещение, а встаёт рядом с ним
@@ -935,7 +1068,7 @@ export async function createMall(container, opts = {}) {
     drawOverlay();
   });
 
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { pins.forEach((p) => { p.fit = null; }); [...signs, ...marks, ...amens].forEach((q) => { q.w = 0; q.lw = 0; }); dirty(); });
+  if (document.fonts && document.fonts.ready) Promise.all(['700', '800'].map((q) => document.fonts.load(`${q} 40px ${NAME_FONT}`, 'АБВabc').catch(() => 0))).then(() => document.fonts.ready).then(() => { pins.forEach((p) => { p.fit = null; p.spell = null; p.sign = null; }); stale = true; [...signs, ...marks, ...amens].forEach((q) => { q.w = 0; q.lw = 0; }); dirty(); });
   emit('ready');
   return api;
 }

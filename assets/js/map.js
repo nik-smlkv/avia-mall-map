@@ -1,6 +1,6 @@
-import { createMall, FLOORS, DECKS, PARK, isPark, levelOf, colorOf, buildLift } from './mall3d.js?v=i20';
-import { createRouter } from './route.js?v=i20';
-import { toPlan, outside, locate, CENTER } from './here.js?v=i20';
+import { createMall, FLOORS, DECKS, PARK, isPark, levelOf, colorOf, buildLift } from './mall3d.js?v=i23';
+import { createRouter } from './route.js?v=i23';
+import { toPlan, outside, locate, CENTER } from './here.js?v=i23';
 
 const A = window.AVIA;
 const $ = (s) => document.querySelector(s);
